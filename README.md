@@ -12,11 +12,12 @@
 
 ### 直接运行已打好的包
 
-| 文件 | 用途 |
+| Release 资产 | 用途 |
 |---|---|
-| [`dist/Mistveil-Werewolf-2.0.0-Setup-x64.exe`](dist/Mistveil-Werewolf-2.0.0-Setup-x64.exe) | **安装包（NSIS，推荐）**：双击安装，桌面/开始菜单「雾隐镇」 |
-| [`dist/Mistveil-Werewolf-2.0.0-Portable-x64.exe`](dist/Mistveil-Werewolf-2.0.0-Portable-x64.exe) | 免安装便携版：双击直接运行 |
-| [`dist/win-unpacked/Mistveil Werewolf.exe`](dist/win-unpacked/Mistveil%20Werewolf.exe) | 解包后的开发验证版本 |
+| [`Mistveil-Werewolf-2.0.0-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.0.0/Mistveil-Werewolf-2.0.0-Setup-x64.exe) | **安装包（NSIS，推荐）**：双击安装，桌面/开始菜单「雾隐镇」 |
+| [`Mistveil-Werewolf-2.0.0-Portable-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.0.0/Mistveil-Werewolf-2.0.0-Portable-x64.exe) | 免安装便携版：双击直接运行 |
+
+本地构建产物在 `dist/`（`Mistveil-Werewolf-2.0.0-Setup-x64.exe`、`...Portable-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。
 
 未配置代码签名证书，Windows 可能弹「已保护你的电脑」：点「更多信息 → 仍要运行」即可（这是未签名开源构建的正常提示）。首次启动前请打开 [Magpie](https://usemagpie.ai) 桌面端并登录。
 
