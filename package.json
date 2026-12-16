@@ -1,19 +1,62 @@
 {
   "name": "mistveil-werewolf",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "author": "Mistveil Werewolf",
   "type": "module",
-  "description": "雾隐镇 · 九人狼人杀：由本地 Magpie 网关驱动 AI 玩家的单机推理游戏",
+  "main": "electron/main.cjs",
+  "description": "雾隐镇 · 多人桌：可异地邀请好友、自由设人数、每个座位独立本地 Magpie 的 Windows 桌面狼人杀",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
     "e2e": "node scripts/e2e.mjs",
-    "responsive": "node scripts/responsive-sweep.mjs"
+    "responsive": "node scripts/responsive-sweep.mjs",
+    "e2e:multi": "node scripts/e2e-multi.mjs",
+    "desktop": "electron .",
+    "desktop:pack": "electron-builder --win --dir",
+    "desktop:dist": "electron-builder --win nsis portable"
   },
   "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "playwright-core": "^1.55.0"
   },
   "engines": {
     "node": ">=20"
+  },
+  "build": {
+    "appId": "com.mistveil.werewolf",
+    "productName": "Mistveil Werewolf",
+    "copyright": "Mistveil Werewolf",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "public/**/*",
+      "src/**/*",
+      "server.mjs",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.cjs"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "Mistveil-Werewolf-${version}-Setup-${arch}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "雾隐镇"
+    },
+    "portable": {
+      "artifactName": "Mistveil-Werewolf-${version}-Portable-${arch}.${ext}"
+    }
   }
 }

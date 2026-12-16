@@ -12,6 +12,7 @@ import http from 'node:http';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RoomHub, RoomError } from './src/room-hub.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(ROOT, 'public');
@@ -255,7 +256,8 @@ async function serveStatic(req, res, pathname) {
     'Referrer-Policy': 'no-referrer',
   };
   if (ext === '.html') {
-    headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; base-uri 'none'; object-src 'none'";
+    const connect = path.basename(filePath) === 'multi.html' ? "'self' http: https:" : "'self'";
+    headers['Content-Security-Policy'] = `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ${connect}; font-src 'self' data:; base-uri 'none'; object-src 'none'`;
   }
   res.writeHead(200, headers);
   if (req.method === 'HEAD') return res.end();
@@ -265,7 +267,8 @@ async function serveStatic(req, res, pathname) {
 
 export function createServer(options = {}) {
   const gatewayUrl = trimBase(options.gatewayUrl || DEFAULT_GATEWAY);
-  return http.createServer(async (req, res) => {
+  const hub = options.roomHub || new RoomHub(options.hubOptions || {});
+  const server = http.createServer(async (req, res) => {
     let url;
     try {
       url = new URL(req.url, 'http://127.0.0.1');
@@ -274,6 +277,42 @@ export function createServer(options = {}) {
     }
     const pathname = url.pathname;
     try {
+      if (pathname === '/api/rooms' || pathname.startsWith('/api/rooms/')) {
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        if (req.method === 'OPTIONS') {
+          res.writeHead(204);
+          return res.end();
+        }
+        try {
+          if (pathname === '/api/rooms' && req.method === 'POST') {
+            const body = await readJson(req);
+            return sendJson(res, 200, hub.createRoom(body));
+          }
+          if (pathname === '/api/rooms/preview' && req.method === 'GET') {
+            return sendJson(res, 200, hub.preview(url.searchParams.get('code') || ''));
+          }
+          if (pathname === '/api/rooms/join' && req.method === 'POST') {
+            const body = await readJson(req);
+            return sendJson(res, 200, hub.joinRoom(body.code, body.nickname));
+          }
+          if (pathname === '/api/rooms/state' && req.method === 'GET') {
+            const view = hub.state(url.searchParams.get('code') || '', url.searchParams.get('memberId') || '', url.searchParams.get('token') || '');
+            return sendJson(res, 200, view);
+          }
+          if (pathname === '/api/rooms/command' && req.method === 'POST') {
+            const body = await readJson(req);
+            return sendJson(res, 200, hub.command(body.code, body.memberId, body.memberToken, body.type, body.payload || {}));
+          }
+          throw new RoomError('NOT_FOUND', '房间接口不存在', 404);
+        } catch (error) {
+          if (error instanceof RoomError) {
+            return sendJson(res, error.status, { ok: false, error: { code: error.code, message: error.message } });
+          }
+          throw error;
+        }
+      }
       if (pathname === '/api/health') {
         return sendJson(res, 200, { ok: true, service: 'mistveil-werewolf', version: VERSION });
       }
@@ -297,6 +336,8 @@ export function createServer(options = {}) {
       return sendJson(res, 500, { ok: false, error: { code: 'INTERNAL_ERROR', message: '服务器内部错误' } });
     }
   });
+  server.roomHub = hub;
+  return server;
 }
 
 export async function startServer(options = {}) {

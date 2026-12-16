@@ -81,7 +81,7 @@ export function privateBrief(state, playerId) {
  */
 export function publicBrief(state) {
   const alive = alivePlayers(state);
-  const aliveText = alive.map((p) => `${p.id}号 ${p.name}${p.id === 1 ? '（人类玩家）' : ''}`).join('、');
+  const aliveText = alive.map((p) => `${p.id}号 ${p.name}${p.isHuman ? '（人类玩家）' : ''}`).join('、');
   const deadText = state.players.filter((p) => !p.alive).map((p) => `${p.id}号 ${p.name}`).join('、');
   const lines = [];
   lines.push(`【当前公开局势】第 ${state.round} 天。${alive.length} 人存活：${aliveText}。${deadText ? `已出局：${deadText}。` : '无人出局。'}`);

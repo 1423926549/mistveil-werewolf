@@ -2,6 +2,8 @@
 
 **Version:** 1.0 · **Updated:** 2026-12-16 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Architecture](ARCHITECTURE.md)
 
+> **v2.0 更新：** 已升级为 Windows 桌面多人版（异地联机、6–18 人可变、每个座位独立模型 / 各自本地 Magpie、房主和好友均可补 AI）。见 [多人桌面版设计](MULTIPLAYER.md)。
+
 ## Summary
 
 你是「雾隐镇」唯一的人类旅人，与八位由本地 Magpie AI 扮演的镇民围坐一桌：三只狼藏在九人之中。入夜后能力者行动，天亮后听发言、辨逻辑、找破绽，再投出放逐的一票。它把社交推理的完整循环做成 10–15 分钟一局的单机体验：AI 知道自己的底牌并会撒谎，也会记住上一轮的话。所有 AI 只通过本机 Magpie 网关生成，离线则可用脚本演练模式。

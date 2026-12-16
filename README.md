@@ -1,131 +1,126 @@
-# 雾隐镇 · MISTVEIL
+# 雾隐镇 · 多人桌 — Windows 桌面狼人杀
 
-> 九位镇民，三只藏在人群里的狼。用发言、谎言与投票找出他们——或者，别被他们先找出来。
+> 把朋友请上桌，也可以把空位补成 AI。九人、十二人、十八人——人数你来定。每一个 AI 的脑子，来自不同人的本地 Magpie。
 
-一款单机网页狼人杀：你是唯一的人类玩家，另外八位性格各异的 AI 镇民通过**本地 Magpie 网关**驱动。完整九人局（3 狼人 / 3 平民 / 预言家 / 女巫 / 猎人），有真正的夜间行动、发言、投票、猎人开枪和终局复盘。
+**v2.0 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
 
-![雾隐镇封面](screenshots/e2e-00-landing.png)
+![雾隐镇多人桌](screenshots/multi-01-home.png)
 
-## 现在就能玩
+## 现在怎么玩（桌面版）
 
-前置：Node.js 20+，以及正在运行的 [Magpie](https://usemagpie.ai) 桌面端（默认网关 `127.0.0.1:3425`）。
-**不需要安装任何运行依赖，也没有构建步骤。**
+### 直接运行已打好的包
+
+| 文件 | 用途 |
+|---|---|
+| [`dist/Mistveil-Werewolf-2.0.0-Setup-x64.exe`](dist/Mistveil-Werewolf-2.0.0-Setup-x64.exe) | **安装包（NSIS，推荐）**：双击安装，桌面/开始菜单「雾隐镇」 |
+| [`dist/Mistveil-Werewolf-2.0.0-Portable-x64.exe`](dist/Mistveil-Werewolf-2.0.0-Portable-x64.exe) | 免安装便携版：双击直接运行 |
+| [`dist/win-unpacked/Mistveil Werewolf.exe`](dist/win-unpacked/Mistveil%20Werewolf.exe) | 解包后的开发验证版本 |
+
+未配置代码签名证书，Windows 可能弹「已保护你的电脑」：点「更多信息 → 仍要运行」即可（这是未签名开源构建的正常提示）。首次启动前请打开 [Magpie](https://usemagpie.ai) 桌面端并登录。
+
+### 从源码启动桌面版
 
 ```powershell
 cd D:\deepseek\default-workspace\mistveil-werewolf
-npm start          # 等价于 node server.mjs
-# 打开 http://127.0.0.1:4318
+npm install          # 已含 Electron / electron-builder / playwright-core
+npm run desktop      # 开 Windows 桌面窗口（不是浏览器标签页）
+# npm run desktop:pack  → dist\win-unpacked\...
+# npm run desktop:dist  → Setup 安装包 + Portable 便携版
 ```
 
-本机本次验收时，服务已经运行在 <http://127.0.0.1:4318>（若端口被占用，可设置 `PORT` 换一个）。
+也可以继续 `npm start` 用浏览器打开 <http://127.0.0.1:4318>；桌面主窗口载入的是同一套 `/multi.html` UI，而 `/` 保留上一版单机模式。
 
-- 选「推门入镇」→ 选你偏好的底牌（或随机）→ 选本地模型 → 「落座，入夜」。
-- 页面顶部会显示 **本地 Magpie 已连接 · N 个模型**。连不上时先确认 Magpie 正在运行，再点连接胶囊重新检测。
-- 没有 Magpie 时可点「离线演练模式试玩」：用内置脚本 AI 跑通全部界面，**不代表真实 AI 体验**。
+## 多人版：你要的功能如何实现
 
-可配置的环境变量（都有可用的默认值）：
+| 你的要求 | 实现 |
+|---|---|
+| 邀请好友 | 创建房间 → 得 6 位房间号 + 邀请文本/链接。好友打开桌面端，首页「加入房间」输码即可。 |
+| 异地互联网 | 房间状态由独立 `room hub` 服务协调。所有人填同一个公网 `联机服务器` 地址；桌面端默认把房间 API 指向当前服务，可在首页右上角「联机服务器」改地址，或设置环境变量 `MISTVEIL_ROOM_SERVER_URL`。 |
+| 各自电脑上的 Magpie | 每个成员只访问自己 `window.origin` 的 `/api/magpie/*` → 自己本机 `127.0.0.1:3425`。只有他补的 AI 才由他的本地 Magpie 出脑。 |
+| 手动设人数 | 房主在大厅用 −/+ 在 **6–18** 人之间调整；人数变化自动配平狼/民/神（9 人仍是 3 狼 3 民 预女猎）。 |
+| 手动补 AI | 任何空位有「补 AI」；点开选自己本地 Magpie 的模型。房主和受邀好友都能点。也可以「一键补满空位（用我的 Magpie）」。 |
+| 不同 AI 用不同 AI | 每个 AI 座位独立存 `modelId`；同一桌可混用例如 `auto/deepseek-v4.1-flash` 与 `workbuddy/deepseek-v4.1-flash`。座位上会写明模型与人。 |
+| 全部设人机 | 房主可点「全桌设为 AI（观战）」：真人席位转为 AI、真人转观战，原有 AI 的模型保留。也可自己「离席」后叫人一键补满。 |
+| 好友也能添加 AI | 服务端权限只把「调人数 / 开始 / 全设 AI / 再来一局」留给房主；**任何已入房成员都能补 AI、占座、改自己/自家 AI 的模型**。 |
 
-| 变量 | 默认值 | 作用 |
-|---|---|---|
-| `PORT` | `4318` | 本地游戏服务端口 |
-| `HOST` | `127.0.0.1` | 只监听本机回环地址 |
-| `MAGPIE_GATEWAY_URL` | `http://127.0.0.1:3425` | Magpie 网关地址 |
-| `MAGPIE_DEFAULT_MODEL` | `auto/deepseek-v4.1-flash` | 默认推荐模型 |
-| `MAGPIE_API_KEY` | 未设置 | 若网关需要鉴权，会附带 `Authorization: Bearer ...` |
-| `MAGPIE_CHAT_TIMEOUT_MS` | `120000` | 单次补全等待上限 |
+### 电话式快速流程
 
-## 一局怎么玩
+1. **房主**：桌面端首页填称呼 → 选人数 →「创建房间」（默认坐 1 号）。
+2. 点右上「邀请好友」复制房间号（`ABC123`）。
+3. **好友**：打开自己的桌面端 →「加入房间」→ 输入房间号 → 自动坐最低空位。
+4. 空位点「补 AI」，各自用各自的本地 Magpie 模型；或房主一键补。
+5. 满员后房主点「开始游戏」。夜晚谁收到任务谁行动；AI 任务自动由提供者客户端调用本地 Magpie；整局流到终局，所有人看各自的底牌揭晓。
+6. 终局房主可「再来一局」/「回到大厅」改人数、换模型、补位。
 
-**九张底牌**：3 狼人、3 平民、1 预言家、1 女巫、1 猎人。你可以优先选一张，其余八张随机发给 AI 镇民；每人只知道自己这一张。
+### 异地互联网怎么部署 room hub
 
-1. **入夜**：依次结算「狼人共同刀人 → 预言家查验 → 女巫用药」。
-   - 预言家每晚查验一名存活玩家的阵营（狼人 / 好人）。
-   - 女巫每晚得知狼刀落在谁身上；解药、毒药各一瓶，每晚至多使用一瓶，解药可以救自己。
-   - 猎人被狼人杀害或被放逐时可开枪带走一名存活玩家（也可放弃）；被毒杀不能开枪。
-2. **天亮**：公布倒牌的人（终局前不公布身份与死因）。
-3. **圆桌发言**：存活者按顺序发言。AI 会结合全部公开记录、自己的底牌和私密记忆发言；狼人会撒谎、悍跳、带节奏。轮到你时可以在文本框自由输入，或「这轮先过」。
-4. **放逐投票**：每人一票，投给他人或弃票，不能投自己。得票最高且唯一者被放逐；平票或全弃票无人出局。
-5. **终局**：所有狼人出局 → 好人胜；所有平民出局、所有神职出局，或狼人存活数 ≥ 好人存活数（绑票）→ 狼人胜。
-
-轮到你时，屏幕中央会出现操作提示：选人（点名字牌 → 确认）、发言（输入 → 发言完毕）、女巫用药、猎人开枪。左侧「手记」随时可看自己的私密信息与夜行记录；右上「镇规」可查完整规则；「离镇」需要确认并会放弃当前进度。
-
-## 为什么不是「几个 AI 轮流说套话」
-
-- **独立人格 + 跨轮记忆**：八个 AI 镇民各有姓名、职业和说话方式（律师沈砚、诗人江晚、记者顾北……）。每次行动都只凭自己的「底牌 + 私密备忘 + 公开记录」判断，并留一条 30 字内的备忘带到下一轮。
-- **真实的信息边界**：给某位 AI 的提示词里只有「公开记录」与「他自己的私密信息」。其他玩家的底牌、夜间行动、私密备忘一概不进入上下文。狼人只知道狼队友和各自的公开记录；预言家只知道自己的查验结果。
-- **真正的策略空间**：狼人可以在白天撒谎、冒充神职、倒钩或牺牲队友；预言家可以选择起跳时机；女巫要权衡解药和毒药；猎人最后一枪可以改变胜负。AI 的发言会回应前文、点名怀疑并影响投票。
-- **完整的社交推理流程**：不只是文字聊天——有夜晚行动、天明死讯、顺序发言、票型板、猎人开枪、胜负判定和终局揭晓。平票、平安夜、自救、被毒猎人不能开枪等边界都写了规则与测试。
-- **不会卡死的 AI 编排**：要求模型返回 JSON，解析失败先带错误提示重试一次，再不合格就采用与身份相符的安全兜底，保证流程继续。
-- **为舞台做的界面**：月蚀水墨封面、宣纸金 × 墨青的配色、按时间线滚动且实时高亮的「夜谈手记」、票型条、底牌揭晓与赛后「AI 镇民私语」；桌面 3 栏、窄屏自动重排，实测 4 种窗口宽度无横向溢出。
-
-## 本地 Magpie 是怎么接上的
-
-```
-浏览器(同源) ──GET /api/magpie/status──▶ server.mjs ──▶ Magpie GET /v1/models
-浏览器(同源) ──POST /api/magpie/chat───▶ server.mjs ──▶ Magpie POST /v1/chat/completions
-                                            │
-                                            └─ 只在本机回环 127.0.0.1 上转发；密钥不暴露给页面
-```
-
-- 启动时 `GET /api/magpie/status` 探测网关根路径与 `/v1/models`，设置页下拉框里的模型全部来自返回列表；默认推荐 `auto/deepseek-v4.1-flash`，也可以换其他文本模型。
-- 每条 AI 请求走同源 `POST /api/magpie/chat`，服务端限制只转发 `model / messages / temperature / max_tokens / response_format / reasoning_effort`；超时、错误统一映射。
-- 所有 AI 提示词在 [`public/js/ai.js`](public/js/ai.js)：`buildPrompt(task, state, playerId)` → 解析 → `normalizeAIResponse(...)` 严格校验目标。
-- 计费/额度由你自己的 Magpie 负责；本游戏不存模型密钥、不向外发请求。
-
-详细架构见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)，设计文档见 [`docs/GDD.md`](docs/GDD.md)。
-
-## 项目结构
-
-```
-mistveil-werewolf/
-├─ server.mjs                 零依赖 Node HTTP 服务：静态文件 + Magpie 代理
-├─ package.json               npm start / test / e2e
-├─ public/
-│  ├─ index.html              唯一页面
-│  ├─ css/app.css             全部界面样式（响应式 / 减少动效）
-│  ├─ js/engine.js            纯规则引擎：发牌、夜晚、发言、投票、胜负
-│  ├─ js/ai.js               提示词构建、JSON 解析、输出校验、离线演示策略
-│  ├─ js/app.js               视图渲染 + 异步流程控制器
-│  ├─ js/icons.js             内联 SVG 图标
-│  └─ assets/                 封面插画、favicon
-├─ tests/
-│  ├─ engine.test.mjs         规则与边界（node:test）
-│  ├─ ai.test.mjs             提示词隔离、归一化、解析
-│  └─ server.test.mjs         静态服务 / 状态 / 代理校验
-├─ scripts/e2e.mjs            真实 Magpie + 真实浏览器完整一局验收
-├─ screenshots/               e2e 与响应式截图
-└─ docs/                      GDD、架构、功能设计与测试证据、美术来源
-```
-
-## 验证
+**本仓库不替你租云服务器**——它给了完整的可部署服务。把同一个 `server.mjs` 跑在可被所有人访问的机器上即可：
 
 ```powershell
-npm test                 # 29 条 node:test：规则引擎 / AI 提示词 / 本地服务
-npm install              # 只有跑 e2e 需要：playwright-core（约几 MB，不参与游戏运行）
-npm run e2e              # 用本地 Magpie 真实模型在无头 Chromium 打完一整局并截图
-npm run responsive       # 需先 npm start；2560/1280/768/390 四档溢出扫描（读取 http://127.0.0.1:4318）
+# 在公网服务器 / 有公网 IP 的 PC 上：
+$env:HOST='0.0.0.0'; $env:PORT='8787'; node server.mjs
+# 用防火墙/安全组放行 8787；正式使用建议套一层 HTTPS 反向代理
 ```
 
-本次交付前的实测（2026-12-16）：
+然后所有人桌面端首页右上「联机服务器」填 `https://你的域名` 或 `http://公网IP:8787`。桌面客户端从本机加载页面，房间 API 跨域会走服务端已开好的 CORS。角色分配、夜晚结算、投票、隐藏信息裁剪都在 hub 服务端；浏览器不直接拿别人的底牌。
 
-- `npm test`：**29 / 29 通过**。覆盖 9 人牌堆与偏好、夜晚狼刀 / 解药 / 毒药、被毒猎人不能开枪、猎人开枪、平票、弃票、四种胜负条件、AI 私密上下文隔离、非法行动清洗、服务端代理校验。
-- 真实 Magpie 端到端：`E2E_ROLE=seer node scripts/e2e.mjs`，模型 `auto/deepseek-v4.1-flash`，**2 轮 / 16 条发言 / 9 次玩家交互 / 95 秒，终局正常，无浏览器报错**。游戏内 AI 发言与票型真实生成、互有呼应（截图：[发言](screenshots/e2e-05-speech.png)、[票型](screenshots/e2e-06-vote-result.png)、[终局](screenshots/e2e-07-result.png)）。
-- 离线演练：`witch / hunter / werewolf / villager` 全部可走到终局；`seer` 也完整通过（女巫救药、狼人定刀、预言家验人、投票与终局路径均被界面点击测试）。
-- 响应式：2560×1080、1280×720、768×1024、390×844 四档下 landing / setup / role / game 均无横向溢出（截图在 `screenshots/responsive-*`）。
-- Magpie 网关实测模型数 25–28（取决于本机 Magpie 当前可用路由）；状态与模型列表每次启动实时读取，不写死数量。
+> 联机服务器只保存房间内存状态（不落盘）；服务器重启房间会失效。没有账号密码，房间号 + 随机 memberToken 是入场凭证。
 
-## 已知边界
+## 6–18 人的身份配平
 
-- 单人本地游戏：你 vs 8 个 AI，无联机、账号、排位、语音。
-- 规则是 9 人标准「预女猎」屠边+绑票，未做警长、守卫、狼王等扩展板子。
-- 浏览器端持有完整局态（本地单机推理游戏，防作弊不是目标）；AI 提示词侧则已做好隔离。
-- 刷新页面不会恢复未结束的对局；已结束的上一局会留在封面「上局复盘」。
-- AI 玩家可能出现推理错误或偶尔风格漂移——这是社交推理的一部分；真实质量依赖所选模型。仅 `auto/deepseek-v4.1-flash` 做了完整实测。
-- 离线演练是脚本兜底，不代表 Magpie AI 的推理质量。未做音效/配乐。
+- 狼人 = `max(2, floor(人数 / 3))`；6 人局神职是预言家 + 女巫，7 人起加入猎人；其余是平民。
+- 9 人正好：3 狼人、3 平民、1 预言家、1 女巫、1 猎人。
+- 举例：6 人 → 2 狼 / 2 民 / 预言家 / 女巫；12 人 → 4 狼 / 5 民 / 预女猎；18 人 → 6 狼 / 9 民 / 预女猎。
+- 规则沿用：狼全灭好人胜；平民全灭、神职全灭或狼数 ≥ 好人数 → 狼人胜；女巫每晚最多一瓶药可自救；被毒猎人不能开枪；平票无人出局。
 
-## 设计文档
+## 隐藏信息与服务器权威
 
-- [GDD 一页纸](docs/GDD.md)
+- `src/room-hub.mjs` 保存**完整**房间状态。每个玩家的 `/api/rooms/state` 是**按席位裁剪的 view**：只公开时间线 / 座位状态；`privateSeats` 只含「你的真人席 + 你补的 AI」。其他玩家和 AI 的底牌、查验、药水、任务不出现在你的响应里。
+- 任务按座位发给其所有者：`wolf / seer / witch / speech / vote / hunter` 六类；任何成员只能提交自己所有席位的任务，服务端重新用 `normalizeAIResponse` 验合法性。
+- `/api/rooms/*`：`POST /api/rooms`、`GET /api/rooms/preview?code=`、`POST /api/rooms/join`、`GET /api/rooms/state`、`POST /api/rooms/command`（`claimSeat / leaveSeat / addAI / updateAI / removeAI / fillAI / makeAllAI / setSeatCount / startGame / action / rematch / reopenLobby`）。
+- 详细设计/API 见 [`docs/MULTIPLAYER.md`](docs/MULTIPLAYER.md) 与 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+
+## 桌面端结构
+
+```
+electron/main.cjs        Electron 主进程：随机回环端口拉 server.mjs→BrowserWindow 载入 /multi.html
+electron/preload.cjs     暴露只读的 mistveilDesktop 标记与 MISTVEIL_ROOM_SERVER_URL
+public/multi.html        多人桌面主页面
+public/js/multi-app.js   大厅 + 对局 UI 控制器 + 本机 Magpie 自动代打
+public/js/multi-ai.js    把「我的席位视图」适配旧提示词/校验管线
+public/js/multi-config.js 6–18 人身份配平 + 18 位 AI 镇民
+public/css/multi.css     多人版所有样式（复用 app.css token）
+src/room-hub.mjs         服务端权威房间/座位/任务/隐私视图
+scripts/e2e-multi.mjs    两个“电脑”+两个浏览器上下文的真实联机 E2E
+tests/multi.test.mjs     9 条多人服务端测试（人数、权限、信息隔离、全人机）
+```
+
+## 验证（2026-12-16）
+
+- `npm test` → **38 / 38 通过**（原单机 29 条 + 多人 9 条；含 6–18 配平、好友补 AI、不同模型、权限、隐私视图、全 AI 终局）。
+- `node scripts/e2e-multi.mjs` → **PASS**：两个独立同源服务模拟两台电脑（随机端口，共享 room hub），房主 6 人房、好友进房、**好友补 3 号 AI 并选用 `workbuddy/deepseek-v4.1-flash`**、房主补剩余 AI（`auto/deepseek-v4.1-flash`）、2 真人 + 4 AI 打完整局；最近一次 55 秒、3 轮到「好人阵营胜利」，浏览器实际请求记录到两种模型，无浏览器错误。截图 [`screenshots/multi-e2e-*.png`](screenshots/)。
+- 桌面验证：Electron 45.7.0 直接启动与打包后的 `dist/win-unpacked/Mistveil Werewolf.exe` 均成功载入 `multi.html`，`window.mistveilDesktop.isDesktop=true`，本地 Magpie 28 个模型在线。
+- 打包：`npm run desktop:dist` 生成 **NSIS 安装包 123.9MB** 与 **便携版 112.9MB**。
+- 单机原有 `npm run e2e` 仍通过；`npm run responsive` 仍过。
+
+## 旧版单机（仍可用）
+
+`npm start` 打开 `/` 是上一版单机：固定 9 人，你选一张底牌、8 个 AI 用同一个本地 Magpie，完整夜间/发言/投票/终局与复盘。桌面端首页也留「单人版」入口。
+它的设计与验收仍在 [`docs/GDD.md`](docs/GDD.md)、[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、`tests/engine.test.mjs` 等文件中。
+
+## 已知边界与提醒
+
+- 无账号/好友列表：邀请靠房间号；成员身份是 localStorage + 随机 token。请只把房间号发给可信朋友。
+- 联机服务器是内存状态，重启即失效；没做 TLS 终止/限流/防 DDoS，公网使用请放 HTTPS 反代。
+- 补 AI 的玩家在自己浏览器里能拿到自己 AI 的底牌提示词（客户端调用本地 Magpie 的必然）；请把它当作熟人局/朋友局，防作弊不是目标。
+- 如果某人的电脑休眠或关掉桌面端，他托管的 AI 任务会等不到结果；保持窗口开着。
+- 未签名 Windows 包会有 SmartScreen 提示；可自行用证书签名后再分发。
+- 只实测了 Windows x64（本机）；macOS/Linux 构建未打包验证。AI 只实测 `auto/deepseek-v4.1-flash` 与 `workbuddy/deepseek-v4.1-flash` 两个模型完成联机局。
+- 单机与多人两个模式共享 `/api/magpie/*` 代理但各自逻辑分开；旧版手记/档案只在单人。
+
+## 文档
+
+- [多人桌设计与操作](docs/MULTIPLAYER.md)
 - [架构](docs/ARCHITECTURE.md)
-- [功能设计与验收证据](docs/GDD.md#feature-index)
-- [美术来源与许可](docs/ASSET_CREDITS.md)
+- [单机版 GDD](docs/GDD.md)
+- [美术来源](docs/ASSET_CREDITS.md)
