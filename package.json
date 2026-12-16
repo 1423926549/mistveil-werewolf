@@ -1,0 +1,19 @@
+{
+  "name": "mistveil-werewolf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "雾隐镇 · 九人狼人杀：由本地 Magpie 网关驱动 AI 玩家的单机推理游戏",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "e2e": "node scripts/e2e.mjs",
+    "responsive": "node scripts/responsive-sweep.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
