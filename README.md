@@ -4,6 +4,8 @@
 
 **v2.0 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
 
+**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.0.0 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.0.0)（Setup / Portable 两个 .exe）
+
 ![雾隐镇多人桌](screenshots/multi-01-home.png)
 
 ## 现在怎么玩（桌面版）
