@@ -108,6 +108,7 @@
 .mside-note { margin-top: 1px; }
 
 /* Game additions on top of app.css */
+.mgame .chronicle { scroll-behavior: auto; }
 .mgame .seat-copy small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mmanaged { padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 14px; background: rgba(8,25,20,.52); }
 .mmanaged-row { display: flex; justify-content: space-between; gap: .5rem; margin-top: .35rem; color: var(--paper-soft); font-size: .68rem; }

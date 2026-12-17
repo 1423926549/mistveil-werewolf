@@ -192,6 +192,7 @@ function renderLanding() {
     <header class="landing-nav">
       ${brandBlock()}
       <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="/multi.html">← 多人桌</a>
         <button type="button" class="nav-link" data-action="open-rules">镇规</button>
         <button type="button" class="nav-link" data-action="refresh-status">AI 连接</button>
       </nav>
@@ -293,6 +294,7 @@ function renderSetup() {
     <div class="setup-glow" aria-hidden="true"></div>
     <header class="shell-nav">
       ${brandBlock('go-landing')}
+      <a class="nav-link" href="/multi.html">${icon('users')} 回到多人桌</a>
       <button type="button" class="nav-link" data-action="go-landing">${icon('arrow-left')} 回到封面</button>
     </header>
     <main id="main-content" class="setup-main">
@@ -357,6 +359,7 @@ function renderGame() {
         <ol class="step-track">${steps}</ol>
       </div>
       <div class="game-top-actions">
+        <a class="icon-btn" href="/multi.html" title="回到多人桌">${icon('users')}<span>多人桌</span></a>
         <button type="button" class="icon-btn" data-action="open-notebook" title="你的私密手记">${icon('notebook')}<span>手记</span></button>
         <button type="button" class="icon-btn" data-action="open-rules" title="查看镇规">${icon('scroll')}<span>镇规</span></button>
         <button type="button" class="icon-btn" data-action="request-exit" title="离开本局">${icon('close')}<span>离镇</span></button>
@@ -728,7 +731,7 @@ function renderResult() {
     : '<p class="reveal-empty">这一局的 AI 镇民把秘密带进了雾里。</p>';
   return `<div class="view result result-${w.side}">
     <div class="result-atmosphere" aria-hidden="true"></div>
-    <header class="shell-nav">${brandBlock('go-landing')}<button type="button" class="nav-link" data-action="go-landing">${icon('arrow-left')} 回到封面</button></header>
+    <header class="shell-nav">${brandBlock('go-landing')}<a class="nav-link" href="/multi.html">${icon('users')} 回到多人桌</a><button type="button" class="nav-link" data-action="go-landing">${icon('arrow-left')} 回到封面</button></header>
     <main id="main-content" class="result-main">
       <section class="result-hero">
         <p class="eyebrow eyebrow-gold"><span class="eyebrow-rule"></span>${icon('crown')} 第 ${g.round} 天 · 终局</p>

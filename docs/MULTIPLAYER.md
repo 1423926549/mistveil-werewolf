@@ -8,13 +8,13 @@
 
 ## 产品规则
 
-- **桌面优先**：Electron 45.7.0 窗口加载本机回环的 `/multi.html`；服务端在 Electron 主进程内随机端口启动。旧 `/` 单机版继续保留；桌面首页有「单人版」。
+- **桌面优先**：Electron 45.7.0 窗口加载本机回环的 `/multi.html`；服务端在 Electron 主进程内随机端口启动。**v2.1 已移除独立单人入口**：`/` 直接是多人桌；只有一个人时就是单人模式。
 - **房间**：6 位房间号（去易混字符），房主建 6–18 人房并默认入座 1 号。好友通过房间号 + 昵称加入，自动入最低空位；满座也可以观战。
 - **座位类型**：`empty | human | ai`。真人可入座/离席换位；空位任何人可「补 AI」或「入座」。
 - **补 AI 权限**：任何已入房成员（房主 + 全部好友）都能补自己或空位 AI；只有 AI 的提供者或房主可以换它的模型 / 移除它。房主额外拥有「改人数」「开始游戏」「全桌设 AI」「再来一局」「回大厅」。
 - **不同 AI**：每个 AI 座位只存一个 `modelId/modelName`；每次行动由该座位提供者的客户端用**该座位 modelId**调自己本机 `POST /api/magpie/chat`。一个会员可以补多个 AI，每个可设不同模型。
 - **全桌人机**：房主「全桌设为 AI（观战）」把真人席都转 AI（已有 AI 的模型保留），全体真人转观战，直接开局。也可先「离席」再一键补满。
-- **各自本地 Magpie**：页面的 `/api/magpie/status` 与 `/api/magpie/chat` 永远是同源 → 本机 `server.mjs` → `127.0.0.1:3425`。房间服务端从不下场调任何人的模型；它只发任务、收结果。
+- **各自本地 Magpie**：页面的 `/api/magpie/status?gateway=...` 与 `/api/magpie/chat`（body.gateway）走同源本地 server，再连该成员自己设置的 Magpie 地址（`A.magpieUrl`，默认 `http://127.0.0.1:3425`，可改本机/局域网地址，只存各自 localStorage）。房间服务端从不下场调任何人的模型；它只发任务、收结果。服务端只允许 loopback/私网地址，避免成为公网 SSRF。
 - **可变人数**：6–18。`wolves = max(2, floor(N/3))`；`N≥7` 神职三个（预言家、女巫、猎人），`N=6` 为预女二人；余下平民。9 人仍为 3/3/3。
 
 ## 账户、身份与安全
@@ -92,6 +92,13 @@
 - `node scripts/e2e-multi.mjs` → PASS，详见 README。
 - 两次 PASS。最近一次：房间 88N369，host 6 人，3 号 guest 补 AI `workbuddy/deepseek-v4.1-flash`，4–6 号 host 补 `auto/deepseek-v4.1-flash`；2 humans + 4 AI；55s 到「好人阵营胜利」round3、transcript17；host 4 次 / guest 4 次操作；浏览器网络请求记录到两种模型都被实际调用。
 - Electron dev + packaged exe 都加载 `multi.html`, desktop flag true, 28模型.
+
+## v2.1（2026-12-17）· 公网部署 + 每人地址
+
+- **公网入口**：`https://xiaolihua.xyz/werewolf` → nginx `/werewolf/` 反代 → `127.0.0.1:8787` 的 `mistveil-room-hub.service`（`/opt/mistveil-werewolf`）。`/werewolf/api/health` 200；桌面 preload 未设 `MISTVEIL_ROOM_SERVER_URL` 时默认 `roomServerUrl=https://xiaolihua.xyz/werewolf`。页面/JS/CSS 已改为相对路径以便子路径部署。
+- **每人 Magpie 地址**：`multi-app.js` 保存 `prefs.magpieUrl`，`localPill()` / 大厅「改我的 Magpie 地址」打开 `renderMagpieModal`；`refreshLocalStatus` 和 `callLocalChat` 分别带 `?gateway=` 与 `body.gateway`；server 的 `gatewayOverride(raw,fallback)` 校验 http(s)+loopback/私网。有效地址→在线28模型；错端口→离线；公网地址→HTTP400。
+- **滚动**：`render()` 先把旧 `#mchronicle` `scrollTop` 与 `scrollHeight - scrollTop - clientHeight <=24` 记为 stickBottom，重建 DOM 后仅当 stickBottom 才设置 scrollTop=scrollHeight，否则恢复旧 top；`multi.css .mgame .chronicle{scroll-behavior:auto}` 去掉 smooth 造成的从顶滑到底。
+- **单机入口删除**：`multi-app` 首页移除 href=`/` 链接；`server.mjs serveStatic` 把 `/`、`/index.html` 都映射 `/multi.html`；旧 `app.js` 只保留历史源码。
 
 ## 未完/边界
 

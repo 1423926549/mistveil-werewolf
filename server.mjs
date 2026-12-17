@@ -18,7 +18,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(ROOT, 'public');
 const DEFAULT_GATEWAY = process.env.MAGPIE_GATEWAY_URL || 'http://127.0.0.1:3425';
 const DEFAULT_MODEL = process.env.MAGPIE_DEFAULT_MODEL || 'auto/deepseek-v4.1-flash';
-const VERSION = '1.0.0';
+const VERSION = '2.1.0';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -87,6 +87,20 @@ async function readJson(req, limit = 1_000_000) {
 
 function trimBase(url) {
   return String(url || DEFAULT_GATEWAY).replace(/\/+$/, '');
+}
+
+/** 每位成员可设置自己的 Magpie 地址。只允许本机/局域网的 http(s) 网关，避免成为公网 SSRF 跳板。 */
+function gatewayOverride(raw, fallback) {
+  if (!raw) return fallback;
+  let u;
+  try { u = new URL(String(raw).trim()); } catch { throw new HttpError(400, 'BAD_GATEWAY', 'Magpie 地址格式不正确，例如 http://127.0.0.1:3425'); }
+  if (!['http:', 'https:'].includes(u.protocol)) throw new HttpError(400, 'BAD_GATEWAY', 'Magpie 地址必须是 http:// 或 https://');
+  if (u.username || u.password) throw new HttpError(400, 'BAD_GATEWAY', 'Magpie 地址里不要带账号密码');
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  const allowed = host === 'localhost' || host === '::1' || /^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host) || /^fe80:/i.test(host) || host.endsWith('.local');
+  if (!allowed) throw new HttpError(400, 'BAD_GATEWAY', 'Magpie 地址只支持本机或局域网地址（如 127.0.0.1、192.168.x.x）');
+  const pathname = u.pathname && u.pathname !== '/' ? u.pathname.replace(/\/+$/, '') : '';
+  return `${u.protocol}//${u.host}${pathname}`;
 }
 
 async function gatewayFetch(gatewayUrl, pathname, options = {}) {
@@ -187,10 +201,11 @@ function cleanChatBody(body) {
 
 async function proxyChat(req, res, gatewayUrl) {
   const body = await readJson(req);
+  const effectiveGateway = gatewayOverride(body.gateway, gatewayUrl);
   const payload = cleanChatBody(body);
   let upstream;
   try {
-    upstream = await gatewayFetch(gatewayUrl, '/v1/chat/completions', {
+    upstream = await gatewayFetch(effectiveGateway, '/v1/chat/completions', {
       method: 'POST',
       body: JSON.stringify(payload),
       timeoutMs: Number(process.env.MAGPIE_CHAT_TIMEOUT_MS || 120_000),
@@ -234,7 +249,7 @@ async function serveStatic(req, res, pathname) {
   } catch {
     throw new HttpError(400, 'BAD_PATH', '路径编码错误');
   }
-  if (rel === '/') rel = '/index.html';
+  if (rel === '/' || rel === '/index.html') rel = '/multi.html';
   const filePath = path.resolve(PUBLIC_DIR, `.${rel}`);
   const inside = filePath === PUBLIC_DIR || filePath.startsWith(PUBLIC_DIR + path.sep);
   if (!inside) throw new HttpError(403, 'FORBIDDEN', '禁止访问该路径');
@@ -318,7 +333,7 @@ export function createServer(options = {}) {
       }
       if (pathname === '/api/magpie/status') {
         if (req.method !== 'GET') throw new HttpError(405, 'METHOD_NOT_ALLOWED', '只支持 GET');
-        const status = await readGatewayStatus(gatewayUrl);
+        const status = await readGatewayStatus(gatewayOverride(url.searchParams.get('gateway'), gatewayUrl));
         return sendJson(res, 200, status);
       }
       if (pathname === '/api/magpie/chat') {

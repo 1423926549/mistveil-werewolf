@@ -64,10 +64,11 @@ server.mjs:  public/ 静态托管（含 CSP） + /api/health + /api/magpie/statu
 
 ## v2.0 · 多人桌面扩展
 
-- **新增入口**：`multi.html` → `multi-app.js`（大厅/游戏/终局），`electron/main.cjs` 启动回环服务并载入它；旧 `/` 单机保留。
+- **新增入口**：`multi.html` → `multi-app.js`（大厅/游戏/终局），`electron/main.cjs` 启动回环服务并载入它；v2.1 起 `/` 也直接映射 `multi.html`，单机入口已移除。
 - **新增服务端**：`src/room-hub.mjs` 的 `RoomHub`（内存 room） + `server.mjs` 的 `/api/rooms/*` 路由（CORS） + `src` 的 `createMultiGame`。`server.roomHub` 是 hub 对象，测试可注入 `hubOptions:{dawnMs:0,voteResultMs:0}`。
 - **任务流**：`lobby → [wolf→seer→witch→dawn→speech→vote→voteResult→(hunter)]* → finished`。服务器为每个座位产 task，客户端轮询拿自己 tasks，真人点 UI，AI 由所有者本机 Magpie 算；服务端 `normalizeAIResponse` 二次验证后改状态。`tick` 在 state poll 时推进带 `endsAt` 的 dawn/voteResult。
 - **数据边界**：`buildView(room,memberId)` 只给本成员公开数据+自己的 privateSeats/tasks；不会有 `night` 或整个 players 的 role。`agentStateFromView()` 仅补当前 agent 的 role 与狼队友给它的提示词。
 - **客户端**：`multi-ai.js`（提示词适配/兜底）、`multi-config.js`（6–18 身份公式 + 18 个 AI 镇民）、`multi.css`、`src/room-hub.mjs`、`scripts/e2e-multi.mjs`、`tests/multi.test.mjs`。
 - **桌面**：Electron 45.7.0；`electron/preload.cjs` 的 `window.mistveilDesktop`；electron-builder 生成 NSIS + portable，详见 [MULTIPLAYER](MULTIPLAYER.md)。
 - **验证**：38/38 tests；`e2e-multi` 两客户端真联机 PASS；Electron dev/packaged smoke。
+- **v2.1**：`gatewayOverride()` 支持每成员自己的 Magpie 地址（query `gateway` / chat body.gateway，本机/私网白名单）；`multi-app.localApi` 兼容 `/werewolf/` 子路径；`render()` 记忆 `#mchronicle` 是否贴底再决定滚动（scroll-behavior:auto）；公网 `https://xiaolihua.xyz/werewolf` 经 nginx 反代 `127.0.0.1:8787`。详见 [MULTIPLAYER](MULTIPLAYER.md)。

@@ -20,6 +20,8 @@ function readJson(key, fallback) {
 const prefs = readJson(LS_PREFS, {});
 const params = new URLSearchParams(location.search);
 const desktopConfig = window.mistveilDesktop || {};
+const localPathDir = location.pathname.replace(/\/[^/]*$/, '');
+const localApi = (pathname) => `${location.origin}${localPathDir}${pathname}`;
 
 let A = {
   page: 'home',
@@ -28,7 +30,8 @@ let A = {
   seatCount: Math.min(COUNT_MAX, Math.max(COUNT_MIN, Number(prefs.seatCount) || 9)),
   joinCode: (params.get('room') || '').toUpperCase(),
   preview: null,
-  hubUrl: params.get('hub') || prefs.hubUrl || desktopConfig.roomServerUrl || location.origin,
+  hubUrl: params.get('hub') || prefs.hubUrl || desktopConfig.roomServerUrl || `${location.origin}${localPathDir}`,
+  magpieUrl: prefs.magpieUrl || desktopConfig.magpieUrl || 'http://127.0.0.1:3425',
   local: { loading: true, online: false, models: [], modelCount: 0, recommended: null },
   session: null,
   view: null,
@@ -55,7 +58,7 @@ const hubBase = () => String(A.hubUrl || location.origin).trim().replace(/\/+$/,
 
 function savePrefs() {
   try {
-    localStorage.setItem(LS_PREFS, JSON.stringify({ nickname: A.nickname, seatCount: A.seatCount, hubUrl: A.hubUrl }));
+    localStorage.setItem(LS_PREFS, JSON.stringify({ nickname: A.nickname, seatCount: A.seatCount, hubUrl: A.hubUrl, magpieUrl: A.magpieUrl }));
   } catch {}
 }
 
@@ -100,9 +103,10 @@ function privateSeat(seatId) {
 }
 
 function localPill() {
-  if (A.local.loading) return `<span class="m-pill is-idle"><span class="status-dot"></span>检查本地 Magpie…</span>`;
-  if (A.local.online) return `<span class="m-pill is-online"><span class="status-dot"></span>本地 Magpie 已连接 · ${A.local.modelCount} 个模型</span>`;
-  return `<span class="m-pill is-offline"><span class="status-dot"></span>本机 Magpie 未连接</span>`;
+  const attrs = `type="button" data-action="open-magpie" title="设置我的 Magpie 地址 · ${esc(A.magpieUrl)}"`;
+  if (A.local.loading) return `<button ${attrs} class="m-pill is-idle"><span class="status-dot"></span>检查本地 Magpie…</button>`;
+  if (A.local.online) return `<button ${attrs} class="m-pill is-online"><span class="status-dot"></span>本地 Magpie 已连接 · ${A.local.modelCount} 个模型 ${icon('info')}</button>`;
+  return `<button ${attrs} class="m-pill is-offline"><span class="status-dot"></span>本机 Magpie 未连接 · 设置地址</button>`;
 }
 
 function defaultLocalModel() {
@@ -171,16 +175,23 @@ function acceptView(view, force = false) {
 
 function render() {
   document.body.dataset.view = `multi-${A.page}`;
+  const oldChronicle = document.getElementById('mchronicle');
+  let stickBottom = true;
+  let previousTop = 0;
+  if (oldChronicle) {
+    previousTop = oldChronicle.scrollTop;
+    stickBottom = oldChronicle.scrollHeight - oldChronicle.scrollTop - oldChronicle.clientHeight <= 24;
+  }
   if (A.page === 'lobby') appEl.innerHTML = renderLobby();
   else if (A.page === 'game') appEl.innerHTML = renderGame();
   else if (A.page === 'result') appEl.innerHTML = renderResult();
   else appEl.innerHTML = renderHome();
-  afterRender();
+  afterRender(stickBottom, previousTop);
 }
 
-function afterRender() {
+function afterRender(stickBottom = true, previousTop = 0) {
   const c = document.getElementById('mchronicle');
-  if (c) c.scrollTop = c.scrollHeight;
+  if (c) c.scrollTop = stickBottom ? c.scrollHeight : Math.min(previousTop, c.scrollHeight);
   const modal = document.querySelector('#multi-app .modal-backdrop');
   if (modal) {
     (modal.querySelector('[data-autofocus]') || modal.querySelector('button'))?.focus({ preventScroll: true });
@@ -207,7 +218,6 @@ function renderHome() {
       <nav class="mnav-right" aria-label="主导航">
         ${localPill()}
         <button type="button" class="nav-link" data-action="open-hub">联机服务器</button>
-        <a class="nav-link" href="/">单人版</a>
       </nav>
     </header>
     <main class="mhome-main">
@@ -305,7 +315,7 @@ function renderLobby() {
             ${empty > 0 ? `<p class="mfield-help">${icon('info')} 空位可以点「补 AI」单独选择模型；AI 由点它的人本机 Magpie 驱动。</p>` : ''}
           </section>
           <section class="mside-card"><span class="kicker">房间动态</span>${renderFeed(v)}</section>
-          <section class="mside-card mside-note"><span class="kicker">这台电脑</span><p class="mside-localline">${localOnline ? `${icon('check')} 本地 Magpie 在线 · ${A.local.modelCount} 个模型 · 你的 AI 会用它` : `${icon('info')} 本地 Magpie 未连接。你仍可入座；要补 AI 请先打开 Magpie 再刷新。`}</p><p class="mfield-help">${icon('info')} 每位成员只连自己的 127.0.0.1:3425，不会用别人的模型；不同 AI 可选不同模型。</p></section>
+          <section class="mside-card mside-note"><span class="kicker">这台电脑</span><p class="mside-localline">${localOnline ? `${icon('check')} 本地 Magpie 在线 · ${A.local.modelCount} 个模型 · 你的 AI 会用它` : `${icon('info')} 本地 Magpie 未连接。你仍可入座；要补 AI 请先打开 Magpie 再刷新。`}</p><p class="mfield-help">${icon('info')} 每位成员可用自己不同的 Magpie 地址，不会用别人的模型；不同 AI 可选不同模型。</p><button type="button" class="mseat-btn" data-action="open-magpie">${icon('info')} 改我的 Magpie 地址 · ${esc(A.magpieUrl)}</button></section>
         </aside>
       </div>
     </main>
@@ -510,6 +520,7 @@ function renderModal() {
   if (type === 'ai') body = renderAIModal();
   else if (type === 'invite') body = renderInviteModal();
   else if (type === 'hub') body = renderHubModal();
+  else if (type === 'magpie') body = renderMagpieModal();
   else if (type === 'allai') body = renderAllAIModal();
   else if (type === 'rules') body = renderHelpModal();
   if (!body) return '';
@@ -546,19 +557,23 @@ function renderHubModal() {
   return modalShell('联机服务器', '异地联机', `<p class="modal-copy">房间状态由这个地址上的联机服务协调。所有人要填同一个地址，且你的电脑能访问它。默认使用当前本机服务；异地游玩请填公网部署地址（https:// 或 http://）。</p><label class="mfield"><span>服务器地址</span><input id="hub-url-input" class="select" value="${esc(A.hubUrl)}" placeholder="https://your-room-hub.example.com" /></label><p class="mfield-help">${icon('info')} 自己的 Magpie 仍然是各自的 <code>127.0.0.1:3425</code>，不会因为换联机服务器而改变。</p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">取消</button><button type="button" class="btn btn-gold" data-action="save-hub">保存地址</button></div>`, 'modal-notebook');
 }
 
+function renderMagpieModal() {
+  return modalShell('我的本地 Magpie', '每个人可以不一样', `<p class="modal-copy">每个成员用自己的电脑上的 Magpie 地址。这里的设置只保存在这台电脑，不会发给房间里的其他人。</p><label class="mfield"><span>Magpie 网关地址</span><input id="magpie-url-input" class="select" value="${esc(A.magpieUrl)}" placeholder="http://127.0.0.1:3425" /></label><p class="mfield-help">${icon('info')} 支持本机或局域网地址，例如 <code>http://127.0.0.1:3425</code>、<code>http://192.168.1.20:3425</code>。默认端口 3425。保存后会立即重新检测并刷新可用模型。</p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">取消</button><button type="button" class="btn btn-gold" data-action="save-magpie">保存并重连</button></div>`, 'modal-notebook');
+}
+
 function renderAllAIModal() {
   return modalShell('全桌设为 AI 观战局？', '一键全人机', `<p class="modal-copy">这一操作会把所有真人席位改为 AI（由你的本地 Magpie 驱动），所有真人（包括你）转为观战。原有 AI 的模型保持各自的选择。</p><p class="modal-copy">想自己下场玩，请在空位点「入座」即可。</p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">再想想</button><button type="button" class="btn btn-gold" data-action="confirm-all-ai">全设 AI · 开始观战</button></div>`, 'modal-exit');
 }
 
 function renderHelpModal() {
-  return modalShell('多人桌怎么玩', '镇规', `<ul class="mhelplist"><li><b>建房间</b>：选 6–18 人 → 创建 → 复制邀请。</li><li><b>拉好友</b>：好友打开桌面端，首页「加入房间」输入 6 位房间号。</li><li><b>补 AI</b>：任何空位点「补 AI」，可以选你本地 Magpie 的任意模型；房主和受邀好友都能补。</li><li><b>全人机</b>：房主可在座位面板「全桌设为 AI（观战）」，或自己离席再补满空位。</li><li><b>各自 Magpie</b>：谁补的 AI 就用谁这台电脑上的本地 Magpie；不同座位可混用不同模型。</li><li><b>隐藏信息</b>：AI 的底牌只在它自己的推理里；别人只看到公开记录。</li></ul><p class="mfield-help">9 人局沿用经典 3 狼 3 民 预女猎；人数变化会自动配平狼 / 民 / 神。</p><div class="modal-actions"><button type="button" class="btn btn-gold" data-action="close-modal">知道了</button></div>`, 'modal-rules');
+  return modalShell('多人桌怎么玩', '镇规', `<ul class="mhelplist"><li><b>建房间</b>：选 6–18 人 → 创建 → 复制邀请。</li><li><b>拉好友</b>：好友打开桌面端，首页「加入房间」输入 6 位房间号。</li><li><b>补 AI</b>：任何空位点「补 AI」，可以选你本地 Magpie 的任意模型；房主和受邀好友都能补。</li><li><b>全人机</b>：房主可在座位面板「全桌设为 AI（观战）」，或自己离席再补满空位。</li><li><b>各自 Magpie</b>：谁补的 AI 就用谁这台电脑上的本地 Magpie；不同座位可混用不同模型。每个人可在首页/大厅点自己的 Magpie 状态，设置不同的网关地址（本机或局域网）。</li><li><b>隐藏信息</b>：AI 的底牌只在它自己的推理里；别人只看到公开记录。</li></ul><p class="mfield-help">9 人局沿用经典 3 狼 3 民 预女猎；人数变化会自动配平狼 / 民 / 神。</p><div class="modal-actions"><button type="button" class="btn btn-gold" data-action="close-modal">知道了</button></div>`, 'modal-rules');
 }
 
 /* ───────────────────────────── 本地 Magpie 与轮询 ───────────────────────────── */
 
 async function refreshLocalStatus() {
   try {
-    const res = await fetch('/api/magpie/status', { cache: 'no-store' });
+    const res = await fetch(`${localApi('/api/magpie/status')}?gateway=${encodeURIComponent(A.magpieUrl)}`, { cache: 'no-store' });
     const data = await res.json();
     A.local = { loading: false, online: Boolean(data.online), models: data.models || [], modelCount: data.modelCount || 0, recommended: data.recommended || null };
   } catch {
@@ -568,9 +583,9 @@ async function refreshLocalStatus() {
 }
 
 async function callLocalChat(prompt, modelId) {
-  const res = await fetch('/api/magpie/chat', {
+  const res = await fetch(localApi('/api/magpie/chat'), {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: modelId, messages: prompt.messages, temperature: prompt.temperature, max_tokens: prompt.max_tokens, response_format: { type: 'json_object' } }),
+    body: JSON.stringify({ model: modelId, gateway: A.magpieUrl, messages: prompt.messages, temperature: prompt.temperature, max_tokens: prompt.max_tokens, response_format: { type: 'json_object' } }),
   });
   const data = await res.json().catch(() => null);
   if (!res.ok || !data?.ok) throw new Error(data?.error?.message || '本机 Magpie 请求失败');
@@ -709,6 +724,20 @@ async function handleAction(action, el, event) {
     case 'preview-room': await previewRoom(true); break;
     case 'join-room': await joinRoom(); break;
     case 'open-hub': A.modal = { type: 'hub' }; render(); break;
+    case 'open-magpie': A.modal = { type: 'magpie' }; render(); break;
+    case 'save-magpie': {
+      const value = String(document.getElementById('magpie-url-input')?.value || '').trim().replace(/\/+$/, '');
+      let valid = false;
+      try { const u = new URL(value); valid = ['http:', 'https:'].includes(u.protocol) && Boolean(u.hostname); } catch {}
+      if (!valid) { showToast('Magpie 地址要以 http:// 或 https:// 开头，例如 http://127.0.0.1:3425', 'error'); return; }
+      A.magpieUrl = value; A.modal = null; savePrefs();
+      A.local = { loading: true, online: false, models: [], modelCount: 0, recommended: null };
+      render();
+      await refreshLocalStatus();
+      if (A.local.online) showToast(`已连接 ${A.magpieUrl} · ${A.local.modelCount} 个模型`, 'success');
+      else showToast(`连不上 ${A.magpieUrl}，请确认这个地址上的 Magpie 已启动。`, 'error');
+      break;
+    }
     case 'save-hub': {
       const input = document.getElementById('hub-url-input'); const url = (input?.value || '').trim().replace(/\/+$/, '');
       if (!/^https?:\/\//i.test(url)) { showToast('服务器地址要以 http:// 或 https:// 开头', 'error'); return; }

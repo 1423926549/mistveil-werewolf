@@ -144,7 +144,7 @@ a { color: inherit; }
 .landing { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 0 clamp(20px, 4.5vw, 68px); background: #050c0b; isolation: isolate; }
 .landing-art {
   position: absolute; inset: 0; z-index: -3;
-  background-image: url("/assets/hero-mistveil.png");
+  background-image: url("../assets/hero-mistveil.png");
   background-size: cover; background-position: center 46%;
   transform: scale(1.03); animation: artwork-breathe 22s ease-in-out infinite alternate;
 }

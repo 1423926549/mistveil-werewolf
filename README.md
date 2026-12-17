@@ -2,9 +2,11 @@
 
 > 把朋友请上桌，也可以把空位补成 AI。九人、十二人、十八人——人数你来定。每一个 AI 的脑子，来自不同人的本地 Magpie。
 
-**v2.0 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
+**v2.1 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
 
-**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.0.0 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.0.0)（Setup / Portable 两个 .exe）
+**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.1.0 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.1.0)（Setup / Portable 两个 .exe）
+
+**v2.1 更新（2026-12-17）：** 公网联机服务器已部署：`https://xiaolihua.xyz/werewolf`（桌面端新装默认就用它）。可在首页右上/大厅「我的 Magpie 地址」为每个成员单独设置不同的 Magpie 网关；旧「单人版」入口已移除——联机房里只有你一个人，就是单人模式。
 
 ![雾隐镇多人桌](screenshots/multi-01-home.png)
 
@@ -14,10 +16,10 @@
 
 | Release 资产 | 用途 |
 |---|---|
-| [`Mistveil-Werewolf-2.0.0-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.0.0/Mistveil-Werewolf-2.0.0-Setup-x64.exe) | **安装包（NSIS，推荐）**：双击安装，桌面/开始菜单「雾隐镇」 |
-| [`Mistveil-Werewolf-2.0.0-Portable-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.0.0/Mistveil-Werewolf-2.0.0-Portable-x64.exe) | 免安装便携版：双击直接运行 |
+| [`Mistveil-Werewolf-2.1.0-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.1.0/Mistveil-Werewolf-2.1.0-Setup-x64.exe) | **安装包（NSIS，推荐）**：双击安装，桌面/开始菜单「雾隐镇」 |
+| [`Mistveil-Werewolf-2.1.0-Portable-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.1.0/Mistveil-Werewolf-2.1.0-Portable-x64.exe) | 免安装便携版：双击直接运行 |
 
-本地构建产物在 `dist/`（`Mistveil-Werewolf-2.0.0-Setup-x64.exe`、`...Portable-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。
+本地构建产物在 `dist/`（`Mistveil-Werewolf-2.1.0-Setup-x64.exe`、`...Portable-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。
 
 未配置代码签名证书，Windows 可能弹「已保护你的电脑」：点「更多信息 → 仍要运行」即可（这是未签名开源构建的正常提示）。首次启动前请打开 [Magpie](https://usemagpie.ai) 桌面端并登录。
 
@@ -31,15 +33,16 @@ npm run desktop      # 开 Windows 桌面窗口（不是浏览器标签页）
 # npm run desktop:dist  → Setup 安装包 + Portable 便携版
 ```
 
-也可以继续 `npm start` 用浏览器打开 <http://127.0.0.1:4318>；桌面主窗口载入的是同一套 `/multi.html` UI，而 `/` 保留上一版单机模式。
+也可以 `npm start` 用浏览器打开 <http://127.0.0.1:4318>：现在 `/` 直接就是多人桌（旧单人入口已移除）；桌面主窗口载入的是同一套 `/multi.html` UI。
 
 ## 多人版：你要的功能如何实现
 
 | 你的要求 | 实现 |
 |---|---|
 | 邀请好友 | 创建房间 → 得 6 位房间号 + 邀请文本/链接。好友打开桌面端，首页「加入房间」输码即可。 |
-| 异地互联网 | 房间状态由独立 `room hub` 服务协调。所有人填同一个公网 `联机服务器` 地址；桌面端默认把房间 API 指向当前服务，可在首页右上角「联机服务器」改地址，或设置环境变量 `MISTVEIL_ROOM_SERVER_URL`。 |
-| 各自电脑上的 Magpie | 每个成员只访问自己 `window.origin` 的 `/api/magpie/*` → 自己本机 `127.0.0.1:3425`。只有他补的 AI 才由他的本地 Magpie 出脑。 |
+| 异地互联网 | 房间状态由独立 `room hub` 服务协调。已部署公网地址 **`https://xiaolihua.xyz/werewolf`**；桌面端默认指向它，可在首页右上角「联机服务器」改地址，或设 `MISTVEIL_ROOM_SERVER_URL`。 |
+| 各自电脑上的 Magpie | 每个成员的浏览器只访问自己这台电脑的本地代理 `/api/magpie/*`，再由它连各自设置的 Magpie 地址。只有他补的 AI 才由他的本地 Magpie 出脑。 |
+| 每人不同 Magpie 地址 | 首页本地 Magpie 状态胶囊或大厅「改我的 Magpie 地址」可填自己的地址（`http://127.0.0.1:3425`、`http://192.168.x.x:3425` 等，支持本机/局域网）；只存本机 localStorage，不影响其他成员。 |
 | 手动设人数 | 房主在大厅用 −/+ 在 **6–18** 人之间调整；人数变化自动配平狼/民/神（9 人仍是 3 狼 3 民 预女猎）。 |
 | 手动补 AI | 任何空位有「补 AI」；点开选自己本地 Magpie 的模型。房主和受邀好友都能点。也可以「一键补满空位（用我的 Magpie）」。 |
 | 不同 AI 用不同 AI | 每个 AI 座位独立存 `modelId`；同一桌可混用例如 `auto/deepseek-v4.1-flash` 与 `workbuddy/deepseek-v4.1-flash`。座位上会写明模型与人。 |
@@ -55,17 +58,11 @@ npm run desktop      # 开 Windows 桌面窗口（不是浏览器标签页）
 5. 满员后房主点「开始游戏」。夜晚谁收到任务谁行动；AI 任务自动由提供者客户端调用本地 Magpie；整局流到终局，所有人看各自的底牌揭晓。
 6. 终局房主可「再来一局」/「回到大厅」改人数、换模型、补位。
 
-### 异地互联网怎么部署 room hub
+### 公网联机服务器（已部署）
 
-**本仓库不替你租云服务器**——它给了完整的可部署服务。把同一个 `server.mjs` 跑在可被所有人访问的机器上即可：
+**公网地址：** `https://xiaolihua.xyz/werewolf`（服务器 `8.136.147.17` 的 nginx HTTPS 反代 → 本机 `127.0.0.1:8787` 的 systemd 服务 `mistveil-room-hub`）。桌面端新装默认就用这个地址；也可以自己「联机服务器」改成别的。
 
-```powershell
-# 在公网服务器 / 有公网 IP 的 PC 上：
-$env:HOST='0.0.0.0'; $env:PORT='8787'; node server.mjs
-# 用防火墙/安全组放行 8787；正式使用建议套一层 HTTPS 反向代理
-```
-
-然后所有人桌面端首页右上「联机服务器」填 `https://你的域名` 或 `http://公网IP:8787`。桌面客户端从本机加载页面，房间 API 跨域会走服务端已开好的 CORS。角色分配、夜晚结算、投票、隐藏信息裁剪都在 hub 服务端；浏览器不直接拿别人的底牌。
+自己再部署：把 `server.mjs` + `src` + `public` 放到公网机器，`HOST=127.0.0.1 PORT=8787 node server.mjs`，nginx 把 `/werewolf/` 反代到 `http://127.0.0.1:8787/`。角色分配、夜晚结算、投票、隐藏信息裁剪都在 hub 服务端；浏览器不直接拿别人的底牌。
 
 > 联机服务器只保存房间内存状态（不落盘）；服务器重启房间会失效。没有账号密码，房间号 + 随机 memberToken 是入场凭证。
 
@@ -98,18 +95,18 @@ scripts/e2e-multi.mjs    两个“电脑”+两个浏览器上下文的真实联
 tests/multi.test.mjs     9 条多人服务端测试（人数、权限、信息隔离、全人机）
 ```
 
-## 验证（2026-12-16）
+## 验证（2026-12-17）
 
 - `npm test` → **38 / 38 通过**（原单机 29 条 + 多人 9 条；含 6–18 配平、好友补 AI、不同模型、权限、隐私视图、全 AI 终局）。
 - `node scripts/e2e-multi.mjs` → **PASS**：两个独立同源服务模拟两台电脑（随机端口，共享 room hub），房主 6 人房、好友进房、**好友补 3 号 AI 并选用 `workbuddy/deepseek-v4.1-flash`**、房主补剩余 AI（`auto/deepseek-v4.1-flash`）、2 真人 + 4 AI 打完整局；最近一次 55 秒、3 轮到「好人阵营胜利」，浏览器实际请求记录到两种模型，无浏览器错误。截图 [`screenshots/multi-e2e-*.png`](screenshots/)。
 - 桌面验证：Electron 45.7.0 直接启动与打包后的 `dist/win-unpacked/Mistveil Werewolf.exe` 均成功载入 `multi.html`，`window.mistveilDesktop.isDesktop=true`，本地 Magpie 28 个模型在线。
 - 打包：`npm run desktop:dist` 生成 **NSIS 安装包 123.9MB** 与 **便携版 112.9MB**。
-- 单机原有 `npm run e2e` 仍通过；`npm run responsive` 仍过。
+- 公网验证：`https://xiaolihua.xyz/werewolf/api/health` → 200 JSON；用 Chromium 打开 `/werewolf/multi.html` 创建房间成功（`U9WGAX`），CSS/JS 正常加载。
+- 每人 Magpie 地址：本地浏览器点本地 Magpie 状态 → 打开设置 → 填 `127.0.0.1:3425` 在线（28 模型）、填坏端口显示离线；服务器仅允许本机/局域网网关（公网地址 400）；实际 `?gateway=` 与聊天 body `gateway` 已用来选择网关。
 
-## 旧版单机（仍可用）
+## 单人模式
 
-`npm start` 打开 `/` 是上一版单机：固定 9 人，你选一张底牌、8 个 AI 用同一个本地 Magpie，完整夜间/发言/投票/终局与复盘。桌面端首页也留「单人版」入口。
-它的设计与验收仍在 [`docs/GDD.md`](docs/GDD.md)、[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、`tests/engine.test.mjs` 等文件中。
+**已移除独立单人入口。** `npm start` 的 `/` 现在直接打开多人桌；联机房中只有你一个人时，就直接是单人模式（自己入座 / 自己补 AI）。旧单机页面文件仅作历史存档，不再从页面或服务入口暴露。
 
 ## 已知边界与提醒
 
@@ -119,7 +116,7 @@ tests/multi.test.mjs     9 条多人服务端测试（人数、权限、信息�
 - 如果某人的电脑休眠或关掉桌面端，他托管的 AI 任务会等不到结果；保持窗口开着。
 - 未签名 Windows 包会有 SmartScreen 提示；可自行用证书签名后再分发。
 - 只实测了 Windows x64（本机）；macOS/Linux 构建未打包验证。AI 只实测 `auto/deepseek-v4.1-flash` 与 `workbuddy/deepseek-v4.1-flash` 两个模型完成联机局。
-- 单机与多人两个模式共享 `/api/magpie/*` 代理但各自逻辑分开；旧版手记/档案只在单人。
+- 旧单机页面仅留作历史源码；不再有 UI 入口或路由。
 
 ## 文档
 
