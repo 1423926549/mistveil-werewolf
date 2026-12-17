@@ -107,6 +107,13 @@
 - **UI**：终局页操作加「导出整盘记录」→ `renderExportModal`（预览 + `export-record-md` / `export-record-json` / `copy-record-md`）；`downloadText` 用 Blob + anchor.download。
 - **测试**：`tests/game-record.test.mjs` 5 条；`tests/multi.test.mjs` 终局断言 `nightRecords` 与 `deathCause` 且在开局 view 不存在；`scripts/e2e-multi.mjs` 终局后实际下载 md/json 并验证。
 
+## v2.3（2026-12-17）· 平衡修复：多人桌默认屠城
+
+- **问题实测**：旧规则（屠边 + 绑票）下，300 局无协作随机策略模拟狼胜 280 / 好人 20（93%）；历史 E2E 也 7/8 狼胜。原因：9 人 3 狼开局，首夜刀一人后 3v5，白天错投一个好人就 3v4，第二夜再刀一个到 3v3 直接「绑票」；再加上 3 平民 / 3 神任一边全灭即胜，好人一次失误就结束。
+- **v2.3 默认规则 `winRule:'city'`**：只有**所有好人出局**才狼人胜（不再屠边、不再绑票）；狼全灭 → 好人胜。`RoomHub._enforceWinRule(room)` 在 `E.resolveNight / E.castVotes / E.shootHunter` 后统一裁剪旧 `computeWinner` 的狼胜结果；全员好人都出局时重写文案为「所有好人都已出局——狼人完成了屠城。」`new RoomHub({winRule:'classic'})` 可切回旧规则。
+- **AI 好人加强**：`ai.js` ROLE_GOAL 要预言家尽早起跳报查验/归票；voter 跟票归票；放逐投票 brief 明确要求好人集中票投最可疑狼人、不要分散或弃权。系统提示胜负文本同步成 v2.3 屠城。
+- **测试**：`tests/multi.test.mjs` 新增 v2.3 屠城回归；`npm test` 44/44。无信息随机策略基线的好人胜率 6.7%→15%（仅是下限；真人 / LLM 有发言信息应更高）。
+
 ## 未完/边界
 
 - 未搭建永久公网 hub；按 README 的部署命令使用自己的主机。没有账号、好友列表、对局历史。

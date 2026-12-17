@@ -599,7 +599,7 @@ function renderAllAIModal() {
 }
 
 function renderHelpModal() {
-  return modalShell('多人桌怎么玩', '镇规', `<ul class="mhelplist"><li><b>建房间</b>：选 6–18 人 → 创建 → 复制邀请。</li><li><b>拉好友</b>：好友打开桌面端，首页「加入房间」输入 6 位房间号。</li><li><b>补 AI</b>：任何空位点「补 AI」，可以选你本地 Magpie 的任意模型；房主和受邀好友都能补。</li><li><b>全人机</b>：房主可在座位面板「全桌设为 AI（观战）」，或自己离席再补满空位。</li><li><b>各自 Magpie</b>：谁补的 AI 就用谁这台电脑上的本地 Magpie；不同座位可混用不同模型。每个人可在首页/大厅点自己的 Magpie 状态，设置不同的网关地址（本机或局域网）。</li><li><b>隐藏信息</b>：AI 的底牌只在它自己的推理里；别人只看到公开记录。</li></ul><p class="mfield-help">9 人局沿用经典 3 狼 3 民 预女猎；人数变化会自动配平狼 / 民 / 神。</p><div class="modal-actions"><button type="button" class="btn btn-gold" data-action="close-modal">知道了</button></div>`, 'modal-rules');
+  return modalShell('多人桌怎么玩', '镇规', `<ul class="mhelplist"><li><b>建房间</b>：选 6–18 人 → 创建 → 复制邀请。</li><li><b>拉好友</b>：好友打开桌面端，首页「加入房间」输入 6 位房间号。</li><li><b>补 AI</b>：任何空位点「补 AI」，可以选你本地 Magpie 的任意模型；房主和受邀好友都能补。</li><li><b>全人机</b>：房主可在座位面板「全桌设为 AI（观战）」，或自己离席再补满空位。</li><li><b>各自 Magpie</b>：谁补的 AI 就用谁这台电脑上的本地 Magpie；不同座位可混用不同模型。每个人可在首页/大厅点自己的 Magpie 状态，设置不同的网关地址（本机或局域网）。</li><li><b>隐藏信息</b>：AI 的底牌只在它自己的推理里；别人只看到公开记录。</li></ul><p class="mfield-help">9 人局沿用经典 3 狼 3 民 预女猎；人数变化会自动配平狼 / 民 / 神。<br><b>v2.3 屠城规则：</b>所有狼人出局 → 好人胜；所有好人出局 → 狼人胜（不屠边、不绑票——好人误投一次也能翻盘）。</p><div class="modal-actions"><button type="button" class="btn btn-gold" data-action="close-modal">知道了</button></div>`, 'modal-rules');
 }
 
 /* ───────────────────────────── 本地 Magpie 与轮询 ───────────────────────────── */

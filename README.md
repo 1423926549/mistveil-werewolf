@@ -2,13 +2,15 @@
 
 > 把朋友请上桌，也可以把空位补成 AI。九人、十二人、十八人——人数你来定。每一个 AI 的脑子，来自不同人的本地 Magpie。
 
-**v2.2 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
+**v2.3 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
 
-**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.2.1 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.2.1)（仅 NSIS 安装包）
+**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.3.0 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.3.0)（仅 NSIS 安装包）
 
 **v2.1 更新（2026-12-17）：** 公网联机服务器已部署：`https://xiaolihua.xyz/werewolf`（桌面端新装默认就用它）。可在首页右上/大厅「我的 Magpie 地址」为每个成员单独设置不同的 Magpie 网关；旧「单人版」入口已移除——联机房里只有你一个人，就是单人模式。
 
 **v2.2 更新（2026-12-17）：** 终局页新增「导出整盘记录」：可下载 Markdown 可读版、JSON 完整数据或复制 Markdown。记录含全部座次与底牌、每夜狼人提名/刀口/预言家查验/女巫用药/死亡原因、逐条发言、完整票型、猎人技能与 AI 私语。
+
+**v2.3 更新（2026-12-17）：** 平衡修复——多人桌默认改为「屠城」：只有所有好人出局，狼人才获胜（取消偏狼的屠边/绑票）。同时强化 AI 好人的归票提示（预言家尽早起跳、好人集中归票最可疑的狼人）。旧规则可用 `new RoomHub({winRule:"classic"})` 切回。
 
 ![雾隐镇多人桌](screenshots/multi-01-home.png)
 
@@ -18,9 +20,9 @@
 
 | Release 资产 | 用途 |
 |---|---|
-| [`Mistveil-Werewolf-2.2.1-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.2.1/Mistveil-Werewolf-2.2.1-Setup-x64.exe) | **安装包（NSIS，唯一分发版）**：双击安装，桌面/开始菜单「雾隐镇」 |
+| [`Mistveil-Werewolf-2.3.0-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.3.0/Mistveil-Werewolf-2.3.0-Setup-x64.exe) | **安装包（NSIS，唯一分发版）**：双击安装，桌面/开始菜单「雾隐镇」 |
 
-本地构建产物在 `dist/`（`Mistveil-Werewolf-2.2.1-Setup-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。便携版已取消。
+本地构建产物在 `dist/`（`Mistveil-Werewolf-2.3.0-Setup-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。便携版已取消。
 
 未配置代码签名证书，Windows 可能弹「已保护你的电脑」：点「更多信息 → 仍要运行」即可（这是未签名开源构建的正常提示）。首次启动前请打开 [Magpie](https://usemagpie.ai) 桌面端并登录。
 
@@ -73,7 +75,7 @@ npm run desktop      # 开 Windows 桌面窗口（不是浏览器标签页）
 - 狼人 = `max(2, floor(人数 / 3))`；6 人局神职是预言家 + 女巫，7 人起加入猎人；其余是平民。
 - 9 人正好：3 狼人、3 平民、1 预言家、1 女巫、1 猎人。
 - 举例：6 人 → 2 狼 / 2 民 / 预言家 / 女巫；12 人 → 4 狼 / 5 民 / 预女猎；18 人 → 6 狼 / 9 民 / 预女猎。
-- 规则沿用：狼全灭好人胜；平民全灭、神职全灭或狼数 ≥ 好人数 → 狼人胜；女巫每晚最多一瓶药可自救；被毒猎人不能开枪；平票无人出局。
+- v2.3 起多人桌默认采用**屠城**规则：狼全灭 → 好人胜；**所有好人出局**才狼人胜（已取消屠边/绑票，好人误投一次也能翻盘）。女巫每晚最多一瓶药可自救；被毒猎人不能开枪；平票无人出局。
 
 ## 隐藏信息与服务器权威
 
@@ -99,11 +101,12 @@ tests/multi.test.mjs     9 条多人服务端测试（人数、权限、信息�
 
 ## 验证（2026-12-17）
 
-- `npm test` → **43 / 43 通过**（原单机 29 条 + 多人 9 条 + 整盘记录 5 条；含 6–18 配平、好友补 AI、不同模型、权限、隐私视图、全 AI 终局、导出格式）。
+- `npm test` → **44 / 44 通过**（原单机 29 条 + 多人 10 条 + 整盘记录 5 条；含 6–18 配平、好友补 AI、不同模型、权限、隐私视图、全 AI 终局、导出格式）。
+- **v2.3 平衡修复**：旧「屠边+绑票」300 局随机策略狼胜 280 局（93.7%）→ 默认改「屠城」并强化好人 AI 提示；详见 [v2.3.0 Release Notes](docs/RELEASE_NOTES_v2.3.0.md)。
 - `node scripts/e2e-multi.mjs` → **PASS**：两个独立同源服务模拟两台电脑（随机端口，共享 room hub），房主 6 人房、好友进房、**好友补 3 号 AI 并选用 `workbuddy/deepseek-v4.1-flash`**、房主补剩余 AI（`auto/deepseek-v4.1-flash`）、2 真人 + 4 AI 打完整局（多次 PASS，55–88 秒、2–3 轮）；浏览器实际请求记录到两种模型，无浏览器错误。截图 [`screenshots/multi-e2e-*.png`](screenshots/)。
 - 整盘记录导出：真实 E2E 终局点击「导出整盘记录」→ 收到浏览器下载：Markdown 2088 字（60 行）、JSON 8384 字节（2 轮、6 座）；含第 1 夜狼人提名/刀口/预言家查验/女巫用药与 AI 私语；5 条导出单测另证。
 - 桌面验证：Electron 45.7.0 直接启动与打包后的 `dist/win-unpacked/Mistveil Werewolf.exe` 均成功载入 `multi.html`，`window.mistveilDesktop.isDesktop=true`，本地 Magpie 28 个模型在线。
-- 打包：`npm run desktop:dist` 只生成 **NSIS 安装包**（v2.2.1，约 123.9MB）；已取消便携版，GitHub 旧 Release 的 Portable 资产也已删除。
+- 打包：`npm run desktop:dist` 只生成 **NSIS 安装包**（v2.3.0，约 123.9MB）；已取消便携版，GitHub 旧 Release 的 Portable 资产也已删除。
 - 公网验证：`https://xiaolihua.xyz/werewolf/api/health` → 200 JSON；用 Chromium 打开 `/werewolf/multi.html` 创建房间成功（`U9WGAX`），CSS/JS 正常加载。
 - 每人 Magpie 地址：本地浏览器点本地 Magpie 状态 → 打开设置 → 填 `127.0.0.1:3425` 在线（28 模型）、填坏端口显示离线；服务器仅允许本机/局域网网关（公网地址 400）；实际 `?gateway=` 与聊天 body `gateway` 已用来选择网关。
 

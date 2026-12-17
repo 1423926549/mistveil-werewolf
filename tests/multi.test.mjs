@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RoomHub, RoomError, createMultiGame } from '../src/room-hub.mjs';
 import { COUNT_MIN, COUNT_MAX, buildRoleDeck, roleComposition } from '../public/js/multi-config.js';
+import * as E from '../public/js/engine.js';
 
 function makeHub() {
   return new RoomHub({ dawnMs: 0, voteResultMs: 0 });
@@ -253,4 +254,44 @@ test('创建多局：同一座位配置下重开，身份重新洗牌；回到�
   const newSet = new Set(again.view.privateSeats.map((x) => `${x.seatId}:${x.role}`));
   assert.equal(newSet.size, 6);
   assert.ok(old.size === 6);
+});
+
+test('v2.3 屠城默认：屠边/绑票不直接狼胜，只有所有好人出局才狼胜', () => {
+  const hub = makeHub();
+  const host = hub.createRoom({ nickname: '房东', seatCount: 9 });
+  for (let id = 2; id <= 9; id += 1) cmd(hub, host, 'addAI', { seatId: id, modelId: 'm', modelName: 'M' });
+  const started = cmd(hub, host, 'startGame').view;
+  assert.equal(started.room.winRule, 'city');
+  const room = hub.rooms.get(host.roomCode);
+  const g = room.game;
+  const reset = () => { for (const p of g.players) { p.alive = true; p.death = null; } g.winner = null; };
+
+  reset();
+  for (const p of g.players.filter((x) => x.role === 'villager')) p.alive = false;
+  g.winner = E.computeWinner(g);
+  assert.equal(g.winner.side, 'wolves', '旧规则下屠民已狼胜');
+  hub._enforceWinRule(room);
+  assert.equal(g.winner, null, '屠城：平民全灭仍继续');
+
+  reset();
+  for (const p of g.players.filter((x) => ['seer', 'witch', 'hunter'].includes(x.role))) p.alive = false;
+  g.winner = E.computeWinner(g);
+  hub._enforceWinRule(room);
+  assert.equal(g.winner, null, '屠城：神职全灭仍继续');
+
+  reset();
+  const good = g.players.filter((x) => x.camp === 'good');
+  for (const p of good.slice(1)) p.alive = false;
+  g.winner = E.computeWinner(g);
+  hub._enforceWinRule(room);
+  assert.equal(g.winner, null, '只剩 1 个好人（狼数≥好人数）也不绑票');
+
+  good[0].alive = false;
+  g.winner = E.computeWinner(g);
+  hub._enforceWinRule(room);
+  assert.equal(g.winner?.side, 'wolves');
+  assert.match(g.winner.reason, /屠城/);
+
+  const classic = new RoomHub({ winRule: 'classic' });
+  assert.equal(classic.winRule, 'classic');
 });

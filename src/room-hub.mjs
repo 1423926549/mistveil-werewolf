@@ -118,6 +118,9 @@ class RoomHub {
     this.now = options.now || (() => Date.now());
     this.dawnMs = options.dawnMs ?? 1300;
     this.voteResultMs = options.voteResultMs ?? 1900;
+    // 多人桌平衡规则（v2.3+）：屠城 —— 只有所有好人出局，狼人才获胜；
+    // 原「屠边 + 绑票」对好人太苛刻，会让一两次失误就直接狼胜。
+    this.winRule = options.winRule || 'city';
   }
 
   /* ───────────────────────── 基础 ───────────────────────── */
@@ -224,6 +227,7 @@ class RoomHub {
       updatedAt: this.now(),
       revision: 1,
       status: 'lobby',
+      winRule: this.winRule,
       hostMemberId: '',
       seatCount: count,
       seats: Array.from({ length: count }, (_, i) => makeEmptySeat(i + 1)),
@@ -481,6 +485,7 @@ class RoomHub {
   _resolveNightStage(room) {
     const g = room.game;
     E.resolveNight(g);
+    this._enforceWinRule(room);
     // 存下这一夜的完整夜行动，供终局后的整盘记录导出（未终局不发给客户端）。
     if (!g.nightRecords) g.nightRecords = [];
     g.nightRecords.push({
@@ -561,6 +566,24 @@ class RoomHub {
     room.finishedAt = this.now();
     this._feed(room, `${g.winner?.side === 'good' ? '好人阵营' : '狼人阵营'}获胜 · ${g.winner?.reason || ''}`);
     this._touch(room);
+  }
+
+  /** v2.3 默认「屠城」：E.computeWinner 的屠边/绑票结果只在所有好人出局时才生效。 */
+  _enforceWinRule(room) {
+    const g = room.game;
+    if (!g?.winner) return;
+    if (room.winRule === 'classic') return;
+    if (room.winRule === 'no-bind') {
+      if (g.winner.side === 'wolves' && /绑票/.test(g.winner.reason || '')) g.winner = null;
+      return;
+    }
+    if (room.winRule === 'city' && g.winner.side === 'wolves') {
+      if (E.alivePlayers(g).some((p) => p.camp === 'good')) {
+        g.winner = null;
+      } else {
+        g.winner = { side: 'wolves', reason: '所有好人都已出局——狼人完成了屠城。' };
+      }
+    }
   }
 
   /** 时间驱动的阶段推进：dawn / voteResult 播完自动衔接下一步。 */
@@ -645,6 +668,7 @@ class RoomHub {
       if (room.tasks.size === 0) {
         const ballots = E.aliveIds(g).map((id) => ({ voterId: id, targetId: g.ballotMap[id] ?? null }));
         E.castVotes(g, ballots);
+        this._enforceWinRule(room);
         this._startVoteResult(room);
       } else this._touch(room);
       return;
@@ -656,6 +680,7 @@ class RoomHub {
       if (norm.memory) setAIMemory(g, task.seatId, norm.memory);
       const trigger = task.trigger;
       E.shootHunter(g, norm.target ?? null);
+      this._enforceWinRule(room);
       room.tasks.delete(taskId);
       if (g.winner) this._finishRoom(room);
       else if (trigger === 'night') this._startSpeechStage(room);
@@ -764,6 +789,7 @@ class RoomHub {
         createdAt: room.createdAt,
         startedAt: room.startedAt || null,
         finishedAt: room.finishedAt || null,
+        winRule: room.winRule || 'city',
       },
       members: [...room.members.values()].map((m) => ({
         id: m.id, nickname: m.nickname, isHost: m.isHost, seatId: m.seatId,
