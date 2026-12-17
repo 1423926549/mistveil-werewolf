@@ -167,6 +167,10 @@ test('全部人机：全桌 AI 可开局，服务端自动推进到终局（纯 
   assert.ok(view.transcript.some((e) => e.kind === 'speech'));
   assert.ok(view.seats.every((s) => s.role), '终局应揭晓所有座位底牌');
   assert.ok(view.memories.length > 0, '终局应含 AI 私语');
+  assert.ok(Array.isArray(view.nightRecords) && view.nightRecords.length >= 1, '终局应带逐夜行动记录');
+  assert.ok(view.nightRecords.every((n) => typeof n.wolfTarget === 'number' && Array.isArray(n.deaths) && Array.isArray(n.seerChecks)));
+  assert.ok(view.seats.some((s) => s.deathRound != null && s.deathCause), '终局应带死亡原因');
+  assert.equal('nightRecords' in start.view, false, '未终局不应下发夜行动记录');
   assert.ok(guard < 2000);
 });
 

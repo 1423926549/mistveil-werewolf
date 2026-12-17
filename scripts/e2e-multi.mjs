@@ -63,8 +63,8 @@ async function main() {
   const hostBox = hub; // 房东的“电脑”：同源本地 server
   const guestBox = await startServer({ port: 0 });
   const browser = await chromium.launch({ executablePath: findChrome(), headless: true });
-  const hostCtx = await browser.newContext({ viewport: { width: 1440, height: 950 } });
-  const guestCtx = await browser.newContext({ viewport: { width: 1440, height: 950 } });
+  const hostCtx = await browser.newContext({ viewport: { width: 1440, height: 950 }, acceptDownloads: true });
+  const guestCtx = await browser.newContext({ viewport: { width: 1440, height: 950 }, acceptDownloads: true });
   const host = await hostCtx.newPage();
   const guest = await guestCtx.newPage();
   const errors = [];
@@ -200,6 +200,24 @@ async function main() {
     console.log('[multi-e2e] 真人操作次数', JSON.stringify(acted), '· elapsed', Math.round((Date.now() - started) / 1000) + 's');
     console.log('[multi-e2e] 浏览器实际调用的本地 Magpie 模型:', [...requestedModels].join(', '));
     if (requestedModels.size < 2) throw new Error('应至少有两个不同模型实际被调用');
+    // 整盘记录导出：终局 → 打开导出弹窗 → 真下载 Markdown + JSON
+    if (await guest.locator('[data-action="open-export"]').count() === 0) throw new Error('终局页缺少导出整盘记录入口');
+    await host.locator('[data-action="open-export"]').click();
+    await host.waitForSelector('.mexport-preview');
+    await host.screenshot({ path: `${OUT}-10-export-modal.png`, fullPage: true });
+    const [dlMd] = await Promise.all([host.waitForEvent('download'), host.locator('[data-action="export-record-md"]').click()]);
+    const mdText = fs.readFileSync(await dlMd.path(), 'utf8');
+    fs.writeFileSync(path.join(ROOT, 'tmp', `e2e-export-${code}.md`), mdText);
+    for (const needle of ['# 雾隐镇 · 整盘记录', '## 座次与底牌', '## 逐轮记录', '狼人刀口', '预言家查验', '## AI 镇民的私语']) {
+      if (!mdText.includes(needle)) throw new Error(`导出 Markdown 缺少「${needle}」`);
+    }
+    const [dlJson] = await Promise.all([host.waitForEvent('download'), host.locator('[data-action="export-record-json"]').click()]);
+    const jsonText = fs.readFileSync(await dlJson.path(), 'utf8');
+    const rec = JSON.parse(jsonText);
+    fs.writeFileSync(path.join(ROOT, 'tmp', `e2e-export-${code}.json`), jsonText);
+    if (rec.schema !== 'mistveil.game-record' || rec.players.length !== 6 || rec.rounds.length < 1) throw new Error('导出 JSON 结构不完整');
+    if (!rec.rounds[0].night || typeof rec.rounds[0].night.wolfTarget !== 'number') throw new Error('导出 JSON 缺第1夜夜行动');
+    console.log(`[multi-e2e] 导出整盘记录 OK: md ${mdText.length} chars / ${mdText.split('\n').length} lines · json ${jsonText.length} bytes · ${rec.rounds.length} rounds · 文件名 ${dlMd.suggestedFilename()}`);
     if (errors.length) { console.log('[multi-e2e] browser errors', errors); throw new Error('browser errors'); }
     console.log('[multi-e2e] PASS');
   } catch (err) {

@@ -18,7 +18,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(ROOT, 'public');
 const DEFAULT_GATEWAY = process.env.MAGPIE_GATEWAY_URL || 'http://127.0.0.1:3425';
 const DEFAULT_MODEL = process.env.MAGPIE_DEFAULT_MODEL || 'auto/deepseek-v4.1-flash';
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

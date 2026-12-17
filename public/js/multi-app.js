@@ -7,6 +7,7 @@ import { icon, roleIcon } from './icons.js';
 import { ROLE_DEFS } from './engine.js';
 import { COUNT_MIN, COUNT_MAX, AI_ROSTER, compositionText, roleComposition } from './multi-config.js';
 import { buildAgentPrompt, normalizeAgentResponse, fallbackAgentAction } from './multi-ai.js';
+import { buildGameRecord, recordToMarkdown, safeFilename } from './game-record.js';
 
 const appEl = document.getElementById('multi-app');
 const toastRoot = document.getElementById('toast-root');
@@ -508,7 +509,7 @@ function renderResult() {
   const cards = v.seats.map((s) => { const d = ROLE_DEFS[s.role]; return `<article class="reveal-card role-${s.role} ${s.isYou ? 'is-you' : ''} ${s.alive ? '' : 'is-dead'}" style="--role-color:${d.color}"><div class="reveal-card-head">${avatarHtml(s, 'md')}<div><strong>${esc(s.name)}</strong><span>${s.id}号 · ${esc(s.title || '玩家')}</span></div>${s.isYou ? '<em>你的底牌</em>' : ''}</div><div class="reveal-role">${roleIcon(s.role)}<span>${d.name}</span><small>${d.campName}</small></div><p>${s.alive ? '活到了最后' : `第 ${s.deathRound ?? '?'} 天离场`}</p>${s.kind === 'ai' ? `<div class="reveal-model">${modelLabel(s)}</div>` : ''}</article>`; }).join('');
   const memories = (v.memories || []).map((m) => { const s = seatById(m.seatId); return `<blockquote class="memory-card"><p>“${esc(m.text)}”</p><footer><strong>${esc(s?.name || '')}</strong><span>${m.seatId}号 · ${s ? ROLE_DEFS[s.role].name : ''}</span></footer></blockquote>`; }).join('') || '<p class="reveal-empty">这一局的 AI 镇民把秘密带进了雾里。</p>';
   const actionButtons = v.you.isHost ? `<button type="button" class="btn btn-gold btn-lg" data-action="rematch">${icon('refresh')} 再来一局</button><button type="button" class="btn btn-ghost btn-lg" data-action="reopen-lobby">${icon('users')} 回到大厅</button>` : '<span class="mfield-help">等待房主再开一局…</span>';
-  return `<div class="view result result-${w.side} mresult"><div class="result-atmosphere"></div><header class="shell-nav">${brandHtml()}<button type="button" class="nav-link" data-action="leave-room">${icon('arrow-left')} 离开房间</button></header><main class="result-main"><section class="result-hero"><p class="eyebrow eyebrow-gold"><span class="eyebrow-rule"></span>${icon('crown')} ${v.room.seatCount} 人局 · 第 ${v.round} 天 · 终局</p><h1 class="result-verdict"><span>${w.side === 'good' ? '好人阵营' : '狼人阵营'}</span>胜利</h1><p class="result-reason">${esc(w.reason || '')}</p><div class="result-you ${won ? 'is-win' : 'is-lose'}">${meLine}</div></section><section class="result-section"><div class="section-title"><span class="kicker">THE REVEAL</span><h2>底牌揭晓</h2></div><div class="reveal-grid mreveal-grid">${cards}</div></section><section class="result-section result-split"><div class="result-recap"><div class="section-title"><span class="kicker">THE NIGHT LOG</span><h2>这一夜发生了什么</h2></div><div class="result-chronicle">${renderChronicle(v)}</div></div><div class="result-memories"><div class="section-title"><span class="kicker">AFTER DARK</span><h2>AI 镇民的私语</h2></div><div class="memory-grid">${memories}</div></div></section><div class="result-actions">${actionButtons}<button type="button" class="text-btn" data-action="leave-room">离开房间</button></div></main>${renderModal()}</div>`;
+  return `<div class="view result result-${w.side} mresult"><div class="result-atmosphere"></div><header class="shell-nav">${brandHtml()}<button type="button" class="nav-link" data-action="leave-room">${icon('arrow-left')} 离开房间</button></header><main class="result-main"><section class="result-hero"><p class="eyebrow eyebrow-gold"><span class="eyebrow-rule"></span>${icon('crown')} ${v.room.seatCount} 人局 · 第 ${v.round} 天 · 终局</p><h1 class="result-verdict"><span>${w.side === 'good' ? '好人阵营' : '狼人阵营'}</span>胜利</h1><p class="result-reason">${esc(w.reason || '')}</p><div class="result-you ${won ? 'is-win' : 'is-lose'}">${meLine}</div></section><section class="result-section"><div class="section-title"><span class="kicker">THE REVEAL</span><h2>底牌揭晓</h2></div><div class="reveal-grid mreveal-grid">${cards}</div></section><section class="result-section result-split"><div class="result-recap"><div class="section-title"><span class="kicker">THE NIGHT LOG</span><h2>这一夜发生了什么</h2></div><div class="result-chronicle">${renderChronicle(v)}</div></div><div class="result-memories"><div class="section-title"><span class="kicker">AFTER DARK</span><h2>AI 镇民的私语</h2></div><div class="memory-grid">${memories}</div></div></section><div class="result-actions">${actionButtons}<button type="button" class="btn btn-ghost btn-lg" data-action="open-export">${icon('scroll')} 导出整盘记录</button><button type="button" class="text-btn" data-action="leave-room">离开房间</button></div></main>${renderModal()}</div>`;
 }
 
 /* ───────────────────────────── 弹窗 ───────────────────────────── */
@@ -521,6 +522,7 @@ function renderModal() {
   else if (type === 'invite') body = renderInviteModal();
   else if (type === 'hub') body = renderHubModal();
   else if (type === 'magpie') body = renderMagpieModal();
+  else if (type === 'export') body = renderExportModal();
   else if (type === 'allai') body = renderAllAIModal();
   else if (type === 'rules') body = renderHelpModal();
   if (!body) return '';
@@ -559,6 +561,37 @@ function renderHubModal() {
 
 function renderMagpieModal() {
   return modalShell('我的本地 Magpie', '每个人可以不一样', `<p class="modal-copy">每个成员用自己的电脑上的 Magpie 地址。这里的设置只保存在这台电脑，不会发给房间里的其他人。</p><label class="mfield"><span>Magpie 网关地址</span><input id="magpie-url-input" class="select" value="${esc(A.magpieUrl)}" placeholder="http://127.0.0.1:3425" /></label><p class="mfield-help">${icon('info')} 支持本机或局域网地址，例如 <code>http://127.0.0.1:3425</code>、<code>http://192.168.1.20:3425</code>。默认端口 3425。保存后会立即重新检测并刷新可用模型。</p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">取消</button><button type="button" class="btn btn-gold" data-action="save-magpie">保存并重连</button></div>`, 'modal-notebook');
+}
+
+function renderExportModal() {
+  const v = A.view;
+  if (!v || v.status !== 'finished') return '';
+  let record;
+  try { record = buildGameRecord(v, { exportedBy: v.you.nickname }); } catch { return ''; }
+  const text = recordToMarkdown(record);
+  const snippet = text.split('\n').slice(0, 22).join('\n');
+  const rounds = record.rounds.length;
+  return modalShell('导出整盘记录', 'EXPORT · 完整复盘',
+    `<p class="modal-copy">导出这份<b>已结束</b>对局的完整记录：全部座次与底牌、每一夜的狼人提名/刀口/查验/女巫用药、每一次发言、放逐票型、猎人技能和 AI 私语。</p>
+     <div class="mexport-stats"><span>${record.room.seatCount} 人局</span><span>${rounds} 轮</span><span>${record.players.length} 个座次</span><span>${record.aiMemories.length} 条 AI 私语</span></div>
+     <pre class="mexport-preview">${esc(snippet)}${text.split('\n').length > 22 ? '\n…' : ''}</pre>
+     <div class="modal-actions mexport-actions"><button type="button" class="btn btn-gold" data-action="export-record-md">${icon('scroll')} 下载 Markdown (.md)</button><button type="button" class="btn btn-ghost" data-action="export-record-json">${icon('notebook')} 下载 JSON (.json)</button><button type="button" class="btn btn-ghost" data-action="copy-record-md">${icon('copy')} 复制 Markdown</button></div>`,
+    'modal-notebook');
+}
+
+function exportRecord() {
+  const v = A.view;
+  if (!v || v.status !== 'finished') throw new Error('只有终局才能导出整盘记录');
+  return buildGameRecord(v, { exportedBy: v.you.nickname });
+}
+
+function downloadText(filename, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 function renderAllAIModal() {
@@ -725,6 +758,19 @@ async function handleAction(action, el, event) {
     case 'join-room': await joinRoom(); break;
     case 'open-hub': A.modal = { type: 'hub' }; render(); break;
     case 'open-magpie': A.modal = { type: 'magpie' }; render(); break;
+    case 'open-export': if (A.view?.status === 'finished') { A.modal = { type: 'export' }; render(); } break;
+    case 'export-record-md': {
+      try { const rec = exportRecord(); downloadText(safeFilename(rec.room.code, 'md'), recordToMarkdown(rec), 'text/markdown;charset=utf-8'); showToast('已生成 Markdown 整盘记录，查看浏览器下载。', 'success'); } catch (e) { showToast(e.message, 'error'); }
+      break;
+    }
+    case 'export-record-json': {
+      try { const rec = exportRecord(); downloadText(safeFilename(rec.room.code, 'json'), JSON.stringify(rec, null, 2), 'application/json;charset=utf-8'); showToast('已生成 JSON 整盘记录，查看浏览器下载。', 'success'); } catch (e) { showToast(e.message, 'error'); }
+      break;
+    }
+    case 'copy-record-md': {
+      try { const rec = exportRecord(); await navigator.clipboard.writeText(recordToMarkdown(rec)); showToast('整盘记录 Markdown 已复制。', 'success'); } catch (e) { showToast('复制失败：' + e.message, 'error'); }
+      break;
+    }
     case 'save-magpie': {
       const value = String(document.getElementById('magpie-url-input')?.value || '').trim().replace(/\/+$/, '');
       let valid = false;

@@ -100,6 +100,13 @@
 - **滚动**：`render()` 先把旧 `#mchronicle` `scrollTop` 与 `scrollHeight - scrollTop - clientHeight <=24` 记为 stickBottom，重建 DOM 后仅当 stickBottom 才设置 scrollTop=scrollHeight，否则恢复旧 top；`multi.css .mgame .chronicle{scroll-behavior:auto}` 去掉 smooth 造成的从顶滑到底。
 - **单机入口删除**：`multi-app` 首页移除 href=`/` 链接；`server.mjs serveStatic` 把 `/`、`/index.html` 都映射 `/multi.html`；旧 `app.js` 只保留历史源码。
 
+## v2.2（2026-12-17）· 整盘记录导出
+
+- **数据**：`room-hub._resolveNightStage` 每轮在 `g.nightRecords` 里记 `{round,wolfProposals,wolfTarget,seerChecks,witchAction,poisonTarget,saved,deaths}`；`_gameSeats` 加 `deathCause`；`buildView` 只在 `status==='finished'` 时附 `nightRecords`，并带 `room.startedAt/finishedAt`。未终局绝不下发。
+- **构建器**：`public/js/game-record.js` 纯函数 `buildGameRecord(view,meta)`（schema `mistveil.game-record`, v1）、`recordToMarkdown(record)`、`safeFilename(code,ext)`。Markdown 含底牌表、逐轮夜行动/发言/投票/猎人、AI 私语。
+- **UI**：终局页操作加「导出整盘记录」→ `renderExportModal`（预览 + `export-record-md` / `export-record-json` / `copy-record-md`）；`downloadText` 用 Blob + anchor.download。
+- **测试**：`tests/game-record.test.mjs` 5 条；`tests/multi.test.mjs` 终局断言 `nightRecords` 与 `deathCause` 且在开局 view 不存在；`scripts/e2e-multi.mjs` 终局后实际下载 md/json 并验证。
+
 ## 未完/边界
 
 - 未搭建永久公网 hub；按 README 的部署命令使用自己的主机。没有账号、好友列表、对局历史。

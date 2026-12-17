@@ -2,11 +2,13 @@
 
 > 把朋友请上桌，也可以把空位补成 AI。九人、十二人、十八人——人数你来定。每一个 AI 的脑子，来自不同人的本地 Magpie。
 
-**v2.1 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
+**v2.2 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
 
-**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.1.0 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.1.0)（Setup / Portable 两个 .exe）
+**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.2.0 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.2.0)（Setup / Portable 两个 .exe）
 
 **v2.1 更新（2026-12-17）：** 公网联机服务器已部署：`https://xiaolihua.xyz/werewolf`（桌面端新装默认就用它）。可在首页右上/大厅「我的 Magpie 地址」为每个成员单独设置不同的 Magpie 网关；旧「单人版」入口已移除——联机房里只有你一个人，就是单人模式。
+
+**v2.2 更新（2026-12-17）：** 终局页新增「导出整盘记录」：可下载 Markdown 可读版、JSON 完整数据或复制 Markdown。记录含全部座次与底牌、每夜狼人提名/刀口/预言家查验/女巫用药/死亡原因、逐条发言、完整票型、猎人技能与 AI 私语。
 
 ![雾隐镇多人桌](screenshots/multi-01-home.png)
 
@@ -16,10 +18,10 @@
 
 | Release 资产 | 用途 |
 |---|---|
-| [`Mistveil-Werewolf-2.1.0-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.1.0/Mistveil-Werewolf-2.1.0-Setup-x64.exe) | **安装包（NSIS，推荐）**：双击安装，桌面/开始菜单「雾隐镇」 |
-| [`Mistveil-Werewolf-2.1.0-Portable-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.1.0/Mistveil-Werewolf-2.1.0-Portable-x64.exe) | 免安装便携版：双击直接运行 |
+| [`Mistveil-Werewolf-2.2.0-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.2.0/Mistveil-Werewolf-2.2.0-Setup-x64.exe) | **安装包（NSIS，推荐）**：双击安装，桌面/开始菜单「雾隐镇」 |
+| [`Mistveil-Werewolf-2.2.0-Portable-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.2.0/Mistveil-Werewolf-2.2.0-Portable-x64.exe) | 免安装便携版：双击直接运行 |
 
-本地构建产物在 `dist/`（`Mistveil-Werewolf-2.1.0-Setup-x64.exe`、`...Portable-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。
+本地构建产物在 `dist/`（`Mistveil-Werewolf-2.2.0-Setup-x64.exe`、`...Portable-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。
 
 未配置代码签名证书，Windows 可能弹「已保护你的电脑」：点「更多信息 → 仍要运行」即可（这是未签名开源构建的正常提示）。首次启动前请打开 [Magpie](https://usemagpie.ai) 桌面端并登录。
 
@@ -42,7 +44,8 @@ npm run desktop      # 开 Windows 桌面窗口（不是浏览器标签页）
 | 邀请好友 | 创建房间 → 得 6 位房间号 + 邀请文本/链接。好友打开桌面端，首页「加入房间」输码即可。 |
 | 异地互联网 | 房间状态由独立 `room hub` 服务协调。已部署公网地址 **`https://xiaolihua.xyz/werewolf`**；桌面端默认指向它，可在首页右上角「联机服务器」改地址，或设 `MISTVEIL_ROOM_SERVER_URL`。 |
 | 各自电脑上的 Magpie | 每个成员的浏览器只访问自己这台电脑的本地代理 `/api/magpie/*`，再由它连各自设置的 Magpie 地址。只有他补的 AI 才由他的本地 Magpie 出脑。 |
-| 每人不同 Magpie 地址 | 首页本地 Magpie 状态胶囊或大厅「改我的 Magpie 地址」可填自己的地址（`http://127.0.0.1:3425`、`http://192.168.x.x:3425` 等，支持本机/局域网）；只存本机 localStorage，不影响其他成员。 |
+| 每人不同 Magpie 地址 | 首页本地 Magpie 状态胶囊或大厅「改我的 Magpie 地址」可填自己的地址（http://127.0.0.1:3425、http://192.168.x.x:3425 等，支持本机/局域网）；只存本机 localStorage，不影响其他成员。 |
+| 导出整盘记录 | 终局页「导出整盘记录」→ 下载 Markdown (.md) / JSON (.json) 或复制 Markdown；包含底牌、逐轮夜行动、全部发言、票型、猎人技能、AI 私语。 |
 | 手动设人数 | 房主在大厅用 −/+ 在 **6–18** 人之间调整；人数变化自动配平狼/民/神（9 人仍是 3 狼 3 民 预女猎）。 |
 | 手动补 AI | 任何空位有「补 AI」；点开选自己本地 Magpie 的模型。房主和受邀好友都能点。也可以「一键补满空位（用我的 Magpie）」。 |
 | 不同 AI 用不同 AI | 每个 AI 座位独立存 `modelId`；同一桌可混用例如 `auto/deepseek-v4.1-flash` 与 `workbuddy/deepseek-v4.1-flash`。座位上会写明模型与人。 |
@@ -97,8 +100,9 @@ tests/multi.test.mjs     9 条多人服务端测试（人数、权限、信息�
 
 ## 验证（2026-12-17）
 
-- `npm test` → **38 / 38 通过**（原单机 29 条 + 多人 9 条；含 6–18 配平、好友补 AI、不同模型、权限、隐私视图、全 AI 终局）。
-- `node scripts/e2e-multi.mjs` → **PASS**：两个独立同源服务模拟两台电脑（随机端口，共享 room hub），房主 6 人房、好友进房、**好友补 3 号 AI 并选用 `workbuddy/deepseek-v4.1-flash`**、房主补剩余 AI（`auto/deepseek-v4.1-flash`）、2 真人 + 4 AI 打完整局；最近一次 55 秒、3 轮到「好人阵营胜利」，浏览器实际请求记录到两种模型，无浏览器错误。截图 [`screenshots/multi-e2e-*.png`](screenshots/)。
+- `npm test` → **43 / 43 通过**（原单机 29 条 + 多人 9 条 + 整盘记录 5 条；含 6–18 配平、好友补 AI、不同模型、权限、隐私视图、全 AI 终局、导出格式）。
+- `node scripts/e2e-multi.mjs` → **PASS**：两个独立同源服务模拟两台电脑（随机端口，共享 room hub），房主 6 人房、好友进房、**好友补 3 号 AI 并选用 `workbuddy/deepseek-v4.1-flash`**、房主补剩余 AI（`auto/deepseek-v4.1-flash`）、2 真人 + 4 AI 打完整局（多次 PASS，55–88 秒、2–3 轮）；浏览器实际请求记录到两种模型，无浏览器错误。截图 [`screenshots/multi-e2e-*.png`](screenshots/)。
+- 整盘记录导出：真实 E2E 终局点击「导出整盘记录」→ 收到浏览器下载：Markdown 2088 字（60 行）、JSON 8384 字节（2 轮、6 座）；含第 1 夜狼人提名/刀口/预言家查验/女巫用药与 AI 私语；5 条导出单测另证。
 - 桌面验证：Electron 45.7.0 直接启动与打包后的 `dist/win-unpacked/Mistveil Werewolf.exe` 均成功载入 `multi.html`，`window.mistveilDesktop.isDesktop=true`，本地 Magpie 28 个模型在线。
 - 打包：`npm run desktop:dist` 生成 **NSIS 安装包 123.9MB** 与 **便携版 112.9MB**。
 - 公网验证：`https://xiaolihua.xyz/werewolf/api/health` → 200 JSON；用 Chromium 打开 `/werewolf/multi.html` 创建房间成功（`U9WGAX`），CSS/JS 正常加载。

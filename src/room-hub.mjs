@@ -423,6 +423,7 @@ class RoomHub {
     room.game = createMultiGame(room);
     room.tasks.clear();
     room.stage = null;
+    room.startedAt = this.now();
     room.finishedAt = null;
     E.beginNight(room.game);
     this._startWolfTasks(room);
@@ -480,6 +481,18 @@ class RoomHub {
   _resolveNightStage(room) {
     const g = room.game;
     E.resolveNight(g);
+    // 存下这一夜的完整夜行动，供终局后的整盘记录导出（未终局不发给客户端）。
+    if (!g.nightRecords) g.nightRecords = [];
+    g.nightRecords.push({
+      round: g.round,
+      wolfProposals: (g.night.wolfProposals || []).map((x) => ({ seatId: x.playerId, targetId: x.targetId, reason: x.reason || '' })),
+      wolfTarget: g.night.wolfTarget ?? null,
+      seerChecks: (g.seerChecks || []).filter((c) => c.round === g.round).map((c) => ({ seatId: c.seerId, targetId: c.targetId, result: c.result })),
+      witchAction: g.night.witchAction || 'none',
+      poisonTarget: g.night.poisonTarget ?? null,
+      saved: Boolean(g.night.saved),
+      deaths: (g.night.deaths || []).map((d) => ({ seatId: d.id, cause: d.cause })),
+    });
     room.tasks.clear();
     const lastDawn = [...g.transcript].reverse().find((e) => e.kind === 'dawn' && e.round === g.round);
     room.stage = { kind: 'dawn', round: g.round, deaths: lastDawn?.deaths ?? [], endsAt: this.now() + this.dawnMs };
@@ -694,6 +707,7 @@ class RoomHub {
       isOwnedAI: p.kind === 'ai' && p.ownerId === member.id,
       alive: p.alive,
       deathRound: p.death?.round ?? null,
+      deathCause: p.death?.cause ?? null,
       role: finished || (p.kind === 'human' && p.ownerId === member.id) ? p.role : null,
     }));
   }
@@ -748,6 +762,8 @@ class RoomHub {
         seatCount: room.seatCount,
         hostName: room.members.get(room.hostMemberId)?.nickname ?? '—',
         createdAt: room.createdAt,
+        startedAt: room.startedAt || null,
+        finishedAt: room.finishedAt || null,
       },
       members: [...room.members.values()].map((m) => ({
         id: m.id, nickname: m.nickname, isHost: m.isHost, seatId: m.seatId,
@@ -788,6 +804,7 @@ class RoomHub {
         ? Object.entries(g.aiMemory).map(([seatId, value]) => ({ seatId: Number(seatId), text: typeof value === 'string' ? value : value.text })).filter((x) => x.text)
         : [],
       roleSummary: finished ? roleComposition(g.players.length) : null,
+      ...(finished ? { nightRecords: g.nightRecords || [] } : {}),
     };
   }
 

@@ -129,6 +129,10 @@
 .mtextarea:focus { border-color: var(--gold); }
 .mhelplist { margin: 0 0 .7rem; padding-left: 1.15rem; display: flex; flex-direction: column; gap: .45rem; color: var(--muted); font-size: .78rem; line-height: 1.75; }
 .mhelplist b { color: var(--paper); }
+.mexport-stats { display: flex; flex-wrap: wrap; gap: .4rem; margin: .55rem 0 .65rem; }
+.mexport-stats span { border: 1px solid var(--line); border-radius: 999px; padding: .15rem .55rem; color: var(--gold-hi); font-size: .68rem; }
+.mexport-preview { margin: 0 0 .5rem; padding: .75rem .85rem; border: 1px solid var(--line); border-radius: 11px; background: rgba(4,15,13,.5); color: var(--paper-soft); font-family: var(--serif); font-size: .68rem; line-height: 1.75; white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: auto; text-align: left; }
+.mexport-actions { justify-content: flex-start; }
 
 @media (max-width: 1080px) {
   .mhome-main { grid-template-columns: 1fr; align-items: center; gap: 1.4rem; padding-top: 1rem; }
