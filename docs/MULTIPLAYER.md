@@ -83,7 +83,7 @@
 
 - `electron/main.cjs`：单实例锁 → `app.whenReady` → 动态 import `server.mjs` 的 `startServer({port:0,host:'127.0.0.1'})` → 建 1460×960、min 980×680 窗口 → `loadURL(`${url}/multi.html`)`。`autoHideMenuBar`，外部链接走 `shell.openExternal`，禁止外部导航；`window-all-closed` 退出。
 - `electron/preload.cjs`：`contextBridge.exposeInMainWorld('mistveilDesktop',{isDesktop:true,platform,electron,roomServerUrl:process.env.MISTVEIL_ROOM_SERVER_URL||''})`。
-- `package.json` → `main: electron/main.cjs`, `desktop: electron .`, `desktop:pack: electron-builder --win --dir`, `desktop:dist: electron-builder --win nsis portable`；`build.files` 只打 electron/public/src/server.mjs/package.json；`build.icon` 由 `build/icon.ico` 自动读；win 目标 nsis + portable，产物分别 `Mistveil-Werewolf-2.0.0-Setup-x64.exe` 与 `...Portable-x64.exe`。
+- `package.json` → `main: electron/main.cjs`, `desktop: electron .`, `desktop:pack: electron-builder --win --dir`, `desktop:dist: electron-builder --win nsis`；`build.files` 只打 electron/public/src/server.mjs/package.json；`build.icon` 由 `build/icon.ico` 自动读；win 目标只有 nsis（v2.2.1 起取消 portable），产物 `Mistveil-Werewolf-<version>-Setup-x64.exe`。
 - 产物：dist/win-unpacked 运行测试过；未签名（无证书）。
 
 ## 验收摘要（2026-12-16）

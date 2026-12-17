@@ -5,12 +5,10 @@
 ## 下载
 
 - `Mistveil-Werewolf-2.1.0-Setup-x64.exe`（NSIS 安装包，推荐）
-- `Mistveil-Werewolf-2.1.0-Portable-x64.exe`（免安装便携版）
 
 SHA-256：
 
 - Setup: `4167942E982C0C2FAFD798BD2FFE415C90E5826E9CB63E31E478EFD68090E4AC`
-- Portable: `FD2B9A54959C9548770301E02F5ADBA746CE180FFA1A8BF7EB2FB88BF71D08BD`
 
 ## v2.1.0 更新
 
@@ -27,3 +25,5 @@ SHA-256：
 - 本地 Magpie 地址设置：可填有效地址在线并拿到 28 模型，错误端口显示离线，公网网关被 400 拒绝。
 
 使用前照旧：先打开 Magpie。未签名构建的 SmartScreen 提示选「更多信息 → 仍要运行」。
+
+> 便携版已撤下，仅保留 NSIS 安装包。

@@ -1,6 +1,6 @@
 {
   "name": "mistveil-werewolf",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "private": true,
   "author": "Mistveil Werewolf",
   "type": "module",
@@ -14,7 +14,7 @@
     "e2e:multi": "node scripts/e2e-multi.mjs",
     "desktop": "electron .",
     "desktop:pack": "electron-builder --win --dir",
-    "desktop:dist": "electron-builder --win nsis portable"
+    "desktop:dist": "electron-builder --win nsis"
   },
   "devDependencies": {
     "electron": "^45.7.0",
@@ -43,8 +43,7 @@
     },
     "win": {
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ]
     },
     "nsis": {
@@ -54,9 +53,6 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "雾隐镇"
-    },
-    "portable": {
-      "artifactName": "Mistveil-Werewolf-${version}-Portable-${arch}.${ext}"
     }
   }
 }

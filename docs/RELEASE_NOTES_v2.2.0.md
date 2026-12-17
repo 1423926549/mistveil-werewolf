@@ -5,12 +5,10 @@
 ## 下载
 
 - `Mistveil-Werewolf-2.2.0-Setup-x64.exe`（NSIS 安装包，推荐）
-- `Mistveil-Werewolf-2.2.0-Portable-x64.exe`（免安装便携版）
 
 SHA-256：
 
 - Setup: `33FBA2E5369E92FB48C4DC43833AC9A69AE16ECA1211B2693AA43A28F3229530`
-- Portable: `F24168D125D9F43883CD9CCFCE8F2E81676B5FDE0A4FE3B59173B160E0ED772B`
 
 ## v2.2.0 更新
 
@@ -37,3 +35,5 @@ SHA-256：
   Markdown 2088 字，JSON 8384 字节、2 轮、6 座，含第 1 夜狼人提名/刀口/预言家查验/女巫用药。
 
 照旧：未签名构建可能有 SmartScreen 提示；先打开本地 Magpie。默认公网联机地址 `https://xiaolihua.xyz/werewolf`。
+
+> 便携版已撤下，仅保留 NSIS 安装包。

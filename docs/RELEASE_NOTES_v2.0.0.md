@@ -7,12 +7,10 @@ Windows 桌面多人狼人杀：邀请异地好友，设人数、补 AI，每个
 | 资产 | 说明 |
 |---|---|
 | `Mistveil-Werewolf-2.0.0-Setup-x64.exe` | NSIS 安装包，双击安装；创建「雾隐镇」快捷方式 |
-| `Mistveil-Werewolf-2.0.0-Portable-x64.exe` | 便携版，双击直接运行 |
 
 SHA-256：
 
 - Setup: `7EA816EEAB926C8B05764E4D02D9BDFD8D048AB16C1E3770A1709076E040AB83`
-- Portable: `EED4B8B1B58D6675121C81EA6BFD4EEF4D96418EC5BCFF6B2B2ACB417998061A`
 
 > 这是未签名构建，Windows SmartScreen 可能提示；选择「更多信息 → 仍要运行」。
 > 使用前请先打开并登录 Magpie（本机默认网关 `127.0.0.1:3425`）。
@@ -39,3 +37,5 @@ SHA-256：
 3. 房主建房间 → 复制邀请 → 好友在「加入房间」输房间号。
 
 完整说明见仓库 README 与 docs/MULTIPLAYER.md。本版本没有配置代码签名证书、联机服务器默认不落盘。
+
+> 便携版已撤下，仅保留 NSIS 安装包。

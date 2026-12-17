@@ -4,7 +4,7 @@
 
 **v2.2 是 Windows 桌面多人版**：异地邀请码联机、6–18 人手动设人数、每个空位都能补 AI（房主与受邀好友都能补）、每个 AI 座位可独立选不同模型，并且每个 AI 都调用提供者自己电脑上的 `127.0.0.1:3425` Magpie。
 
-**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.2.0 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.2.0)（Setup / Portable 两个 .exe）
+**GitHub：** [1423926549/mistveil-werewolf](https://github.com/1423926549/mistveil-werewolf) · **下载：** [v2.2.1 Release](https://github.com/1423926549/mistveil-werewolf/releases/tag/v2.2.1)（仅 NSIS 安装包）
 
 **v2.1 更新（2026-12-17）：** 公网联机服务器已部署：`https://xiaolihua.xyz/werewolf`（桌面端新装默认就用它）。可在首页右上/大厅「我的 Magpie 地址」为每个成员单独设置不同的 Magpie 网关；旧「单人版」入口已移除——联机房里只有你一个人，就是单人模式。
 
@@ -18,10 +18,9 @@
 
 | Release 资产 | 用途 |
 |---|---|
-| [`Mistveil-Werewolf-2.2.0-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.2.0/Mistveil-Werewolf-2.2.0-Setup-x64.exe) | **安装包（NSIS，推荐）**：双击安装，桌面/开始菜单「雾隐镇」 |
-| [`Mistveil-Werewolf-2.2.0-Portable-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.2.0/Mistveil-Werewolf-2.2.0-Portable-x64.exe) | 免安装便携版：双击直接运行 |
+| [`Mistveil-Werewolf-2.2.1-Setup-x64.exe`](https://github.com/1423926549/mistveil-werewolf/releases/download/v2.2.1/Mistveil-Werewolf-2.2.1-Setup-x64.exe) | **安装包（NSIS，唯一分发版）**：双击安装，桌面/开始菜单「雾隐镇」 |
 
-本地构建产物在 `dist/`（`Mistveil-Werewolf-2.2.0-Setup-x64.exe`、`...Portable-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。
+本地构建产物在 `dist/`（`Mistveil-Werewolf-2.2.1-Setup-x64.exe`、`win-unpacked/Mistveil Werewolf.exe`），已上传至上面的 Release 资产。便携版已取消。
 
 未配置代码签名证书，Windows 可能弹「已保护你的电脑」：点「更多信息 → 仍要运行」即可（这是未签名开源构建的正常提示）。首次启动前请打开 [Magpie](https://usemagpie.ai) 桌面端并登录。
 
@@ -32,7 +31,7 @@ cd D:\deepseek\default-workspace\mistveil-werewolf
 npm install          # 已含 Electron / electron-builder / playwright-core
 npm run desktop      # 开 Windows 桌面窗口（不是浏览器标签页）
 # npm run desktop:pack  → dist\win-unpacked\...
-# npm run desktop:dist  → Setup 安装包 + Portable 便携版
+# npm run desktop:dist  → 只生成 NSIS 安装包
 ```
 
 也可以 `npm start` 用浏览器打开 <http://127.0.0.1:4318>：现在 `/` 直接就是多人桌（旧单人入口已移除）；桌面主窗口载入的是同一套 `/multi.html` UI。
@@ -104,7 +103,7 @@ tests/multi.test.mjs     9 条多人服务端测试（人数、权限、信息�
 - `node scripts/e2e-multi.mjs` → **PASS**：两个独立同源服务模拟两台电脑（随机端口，共享 room hub），房主 6 人房、好友进房、**好友补 3 号 AI 并选用 `workbuddy/deepseek-v4.1-flash`**、房主补剩余 AI（`auto/deepseek-v4.1-flash`）、2 真人 + 4 AI 打完整局（多次 PASS，55–88 秒、2–3 轮）；浏览器实际请求记录到两种模型，无浏览器错误。截图 [`screenshots/multi-e2e-*.png`](screenshots/)。
 - 整盘记录导出：真实 E2E 终局点击「导出整盘记录」→ 收到浏览器下载：Markdown 2088 字（60 行）、JSON 8384 字节（2 轮、6 座）；含第 1 夜狼人提名/刀口/预言家查验/女巫用药与 AI 私语；5 条导出单测另证。
 - 桌面验证：Electron 45.7.0 直接启动与打包后的 `dist/win-unpacked/Mistveil Werewolf.exe` 均成功载入 `multi.html`，`window.mistveilDesktop.isDesktop=true`，本地 Magpie 28 个模型在线。
-- 打包：`npm run desktop:dist` 生成 **NSIS 安装包 123.9MB** 与 **便携版 112.9MB**。
+- 打包：`npm run desktop:dist` 只生成 **NSIS 安装包**（v2.2.1，约 123.9MB）；已取消便携版，GitHub 旧 Release 的 Portable 资产也已删除。
 - 公网验证：`https://xiaolihua.xyz/werewolf/api/health` → 200 JSON；用 Chromium 打开 `/werewolf/multi.html` 创建房间成功（`U9WGAX`），CSS/JS 正常加载。
 - 每人 Magpie 地址：本地浏览器点本地 Magpie 状态 → 打开设置 → 填 `127.0.0.1:3425` 在线（28 模型）、填坏端口显示离线；服务器仅允许本机/局域网网关（公网地址 400）；实际 `?gateway=` 与聊天 body `gateway` 已用来选择网关。
 
